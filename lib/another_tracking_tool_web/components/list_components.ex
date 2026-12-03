@@ -2,7 +2,7 @@ defmodule AnotherTrackingToolWeb.ListComponents do
   use AnotherTrackingToolWeb, :html
 
   alias AnotherTrackingTool.Catalog.MediaItem
-  alias AnotherTrackingTool.WatchStatuses
+  alias AnotherTrackingTool.{ListSorts, WatchStatuses}
   alias AnotherTrackingToolWeb.Format
 
   attr :status, :atom, required: true
@@ -119,6 +119,30 @@ defmodule AnotherTrackingToolWeb.ListComponents do
 
   defp filter_label(:all), do: dgettext("watchlist", "All")
   defp filter_label(status), do: watch_status_label(status)
+
+  attr :sort, :atom, required: true
+
+  def sort_chips(assigns) do
+    assigns = assign(assigns, :sorts, ListSorts.all())
+
+    ~H"""
+    <div id="sort-chips" class="mt-6 flex flex-wrap items-center gap-1.5">
+      <span class="mr-1 text-[13px] text-ink-soft">{dgettext("lists", "Sort")}</span>
+      <.filter_chip
+        :for={sort <- @sorts}
+        active={@sort == sort}
+        phx-click="set_sort"
+        phx-value-sort={sort}
+      >
+        {sort_label(sort)}
+      </.filter_chip>
+    </div>
+    """
+  end
+
+  defp sort_label(:added), do: dgettext("lists", "Recently added")
+  defp sort_label(:title), do: dgettext("lists", "Title")
+  defp sort_label(:rating), do: dgettext("lists", "Your rating")
 
   def status_title(:all), do: dgettext("lists", "Everything you track")
   def status_title(status), do: watch_status_label(status)

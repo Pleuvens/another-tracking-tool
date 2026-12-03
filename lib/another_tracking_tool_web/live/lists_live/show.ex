@@ -144,8 +144,6 @@ defmodule AnotherTrackingToolWeb.ListsLive.Show do
 
   @impl true
   def render(assigns) do
-    assigns = assign(assigns, :sorts, ListSorts.all())
-
     ~H"""
     <Layouts.app flash={@flash} current_scope={@current_scope} active={:lists}>
       <ListComponents.back_link navigate={~p"/lists"}>
@@ -233,17 +231,7 @@ defmodule AnotherTrackingToolWeb.ListsLive.Show do
         </p>
       </section>
 
-      <div :if={@tiles != []} id="sort-chips" class="mt-6 flex flex-wrap items-center gap-1.5">
-        <span class="mr-1 text-[13px] text-ink-soft">{dgettext("lists", "Sort")}</span>
-        <.filter_chip
-          :for={sort <- @sorts}
-          active={@sort == sort}
-          phx-click="set_sort"
-          phx-value-sort={sort}
-        >
-          {sort_label(sort)}
-        </.filter_chip>
-      </div>
+      <ListComponents.sort_chips :if={@tiles != []} sort={@sort} />
 
       <div :if={@tiles == [] and !@adding} id="empty-list" class="mt-6">
         <.empty_state title={dgettext("lists", "This list is empty")}>
@@ -311,8 +299,4 @@ defmodule AnotherTrackingToolWeb.ListsLive.Show do
     </li>
     """
   end
-
-  defp sort_label(:added), do: dgettext("lists", "Recently added")
-  defp sort_label(:title), do: dgettext("lists", "Title")
-  defp sort_label(:rating), do: dgettext("lists", "Your rating")
 end
