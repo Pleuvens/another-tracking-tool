@@ -16,6 +16,7 @@ defmodule AnotherTrackingToolWeb.SearchLive do
 
   @impl true
   def mount(_params, _session, socket) do
+    if connected?(socket), do: Tracking.request_recommendations(me(socket))
     {:ok, socket |> assign(query: "", results: [], decision: nil) |> load_deck()}
   end
 
