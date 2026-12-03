@@ -42,8 +42,8 @@ defmodule AnotherTrackingToolWeb.ListsLive.Show do
   end
 
   def handle_event("toggle_adding", _params, socket) do
-    {:noreply,
-     socket |> assign(:adding, !socket.assigns.adding) |> assign(query: "", results: [])}
+    path = adding_path(socket.assigns.list, !socket.assigns.adding)
+    {:noreply, socket |> assign(query: "", results: []) |> push_patch(to: path)}
   end
 
   def handle_event("search", %{"q" => query}, socket) do
@@ -106,6 +106,9 @@ defmodule AnotherTrackingToolWeb.ListsLive.Show do
         {:noreply, assign(socket, :form, to_form(changeset))}
     end
   end
+
+  defp adding_path(list, true), do: ~p"/lists/#{list}?adding=true"
+  defp adding_path(list, false), do: ~p"/lists/#{list}"
 
   defp load_titles(socket) do
     user = me(socket)

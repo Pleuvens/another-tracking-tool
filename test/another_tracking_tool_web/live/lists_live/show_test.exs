@@ -45,6 +45,18 @@ defmodule AnotherTrackingToolWeb.ListsLive.ShowTest do
     assert tracked_titles(list) == []
   end
 
+  test "opening and closing search follows the URL", %{conn: conn, list: list} do
+    {:ok, lv, _html} = live(conn, ~p"/lists/#{list}")
+
+    lv |> element("#toggle-adding") |> render_click()
+    assert_patch(lv, ~p"/lists/#{list}?adding=true")
+    assert has_element?(lv, "#add-titles")
+
+    lv |> element("#toggle-adding") |> render_click()
+    assert_patch(lv, ~p"/lists/#{list}")
+    refute has_element?(lv, "#add-titles")
+  end
+
   test "sorts by title", %{conn: conn, list: list} do
     for title <- ["Alpha", "Beta"],
         do: {:ok, _} = Lists.add_title(list, media_item_fixture(%{title_fr: title}))
