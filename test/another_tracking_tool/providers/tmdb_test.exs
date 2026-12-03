@@ -9,6 +9,27 @@ defmodule AnotherTrackingTool.Providers.TmdbTest do
   alias AnotherTrackingTool.Providers.Tmdb.SyncSeasonWorker
   alias AnotherTrackingTool.TmdbStub
 
+  describe "recommendations/1" do
+    test "maps results to attrs of the seed's kind" do
+      item = media_item_fixture(%{kind: :tv, source_id: 1399})
+
+      TmdbStub.stub([
+        {"/3/tv/1399/recommendations",
+         %{
+           "results" => [
+             %{"id" => 1396, "name" => "Breaking Bad", "first_air_date" => "2008-01-20"}
+           ]
+         }}
+      ])
+
+      assert {:ok, [attrs]} = Tmdb.recommendations(item)
+      assert attrs.kind == :tv
+      assert attrs.source_id == 1396
+      assert attrs.title_fr == "Breaking Bad"
+      assert attrs.released_on == ~D[2008-01-20]
+    end
+  end
+
   describe "enrich/1 (movie)" do
     test "fills details, external ids, and links genres" do
       item = media_item_fixture(%{kind: :movie, source_id: 603})

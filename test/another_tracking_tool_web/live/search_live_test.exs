@@ -1,5 +1,6 @@
 defmodule AnotherTrackingToolWeb.SearchLiveTest do
   use AnotherTrackingToolWeb.ConnCase, async: true
+  use Oban.Testing, repo: AnotherTrackingTool.Repo
 
   import Phoenix.LiveViewTest
   import AnotherTrackingTool.CatalogFixtures
@@ -38,6 +39,35 @@ defmodule AnotherTrackingToolWeb.SearchLiveTest do
   end
 
   describe "the deck" do
+    test "says which loved title a pick comes from", %{conn: conn, user: user} do
+      loved = film("Arrival")
+      {:ok, _} = Tracking.upsert_entry(user, loved, %{status: :completed, rating: 5})
+      pick = film("Interstellar")
+
+      AnotherTrackingTool.Repo.insert!(%AnotherTrackingTool.Catalog.TitleRecommendation{
+        source_id: loved.id,
+        recommended_id: pick.id,
+        rank: 1
+      })
+
+      {:ok, _lv, html} = live(conn, ~p"/search")
+
+      assert html =~ "Interstellar"
+      assert html =~ "Because you loved Arrival"
+    end
+
+    test "asks for recommendations of loved titles on open", %{conn: conn, user: user} do
+      loved = film("Arrival")
+      {:ok, _} = Tracking.upsert_entry(user, loved, %{status: :completed, rating: 5})
+
+      {:ok, _lv, _html} = live(conn, ~p"/search")
+
+      assert_enqueued(
+        worker: AnotherTrackingTool.Catalog.SyncRecommendationsWorker,
+        args: %{media_item_id: loved.id}
+      )
+    end
+
     test "opens with one suggestion and why it is there", %{conn: conn, user: user} do
       drama = genre_fixture(%{name_fr: "Drame"})
       seen = film("Seen", %{runtime: 300}) |> with_genres([drama])

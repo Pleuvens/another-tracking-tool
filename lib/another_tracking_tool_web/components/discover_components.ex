@@ -92,6 +92,14 @@ defmodule AnotherTrackingToolWeb.DiscoverComponents do
 
   attr :reason, :any, required: true
 
+  defp reason(%{reason: {:because_you_loved, seed}} = assigns) do
+    assigns = assign(assigns, :title, MediaItem.display_title(seed))
+
+    ~H"""
+    {dgettext("tracking", "Because you loved %{title}", title: @title)}
+    """
+  end
+
   defp reason(%{reason: {:top_genre, genre}} = assigns) do
     assigns = assign(assigns, :genre, genre_name(genre))
 
