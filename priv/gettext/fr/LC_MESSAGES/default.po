@@ -16,18 +16,18 @@ msgstr ""
 msgid "Actions"
 msgstr "Actions"
 
-#: lib/another_tracking_tool_web/components/layouts.ex:261
-#: lib/another_tracking_tool_web/components/layouts.ex:276
+#: lib/another_tracking_tool_web/components/layouts.ex:328
+#: lib/another_tracking_tool_web/components/layouts.ex:343
 #, elixir-autogen, elixir-format
 msgid "Attempting to reconnect"
 msgstr "Reconnexion en cours"
 
-#: lib/another_tracking_tool_web/components/layouts.ex:268
+#: lib/another_tracking_tool_web/components/layouts.ex:335
 #, elixir-autogen, elixir-format
 msgid "Something went wrong!"
 msgstr "Un problème est survenu !"
 
-#: lib/another_tracking_tool_web/components/layouts.ex:253
+#: lib/another_tracking_tool_web/components/layouts.ex:320
 #, elixir-autogen, elixir-format
 msgid "We can't find the internet"
 msgstr "Internet joue à cache-cache"
