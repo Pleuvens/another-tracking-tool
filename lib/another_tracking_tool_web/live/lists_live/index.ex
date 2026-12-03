@@ -15,7 +15,13 @@ defmodule AnotherTrackingToolWeb.ListsLive.Index do
      socket
      |> assign(:lists, Lists.list_lists(user))
      |> assign(:status_counts, Tracking.status_counts(user))
-     |> assign(:status_posters, Tracking.status_posters(user, @posters_per_status))}
+     |> assign(:status_posters, posters_by_card(user))}
+  end
+
+  defp posters_by_card(user) do
+    user
+    |> Tracking.status_posters(@posters_per_status)
+    |> Map.put(:all, Tracking.recent_posters(user, @posters_per_status))
   end
 
   @impl true
@@ -45,7 +51,7 @@ defmodule AnotherTrackingToolWeb.ListsLive.Index do
 
   @impl true
   def render(assigns) do
-    assigns = assign(assigns, :statuses, WatchStatuses.all())
+    assigns = assign(assigns, :statuses, [:all | WatchStatuses.all()])
 
     ~H"""
     <Layouts.app flash={@flash} current_scope={@current_scope} active={:lists}>

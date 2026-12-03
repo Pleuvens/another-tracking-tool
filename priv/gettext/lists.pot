@@ -11,7 +11,7 @@
 msgid ""
 msgstr ""
 
-#: lib/another_tracking_tool_web/components/list_hub_components.ex:159
+#: lib/another_tracking_tool_web/components/list_hub_components.ex:162
 #, elixir-autogen, elixir-format
 msgid "%{count} title"
 msgid_plural "%{count} titles"
@@ -33,7 +33,7 @@ msgstr ""
 msgid "Added"
 msgstr ""
 
-#: lib/another_tracking_tool_web/live/lists_live/index.ex:58
+#: lib/another_tracking_tool_web/live/lists_live/index.ex:64
 #, elixir-autogen, elixir-format
 msgid "By status"
 msgstr ""
@@ -43,12 +43,12 @@ msgstr ""
 msgid "Cancel"
 msgstr ""
 
-#: lib/another_tracking_tool_web/components/list_hub_components.ex:167
+#: lib/another_tracking_tool_web/components/list_hub_components.ex:170
 #, elixir-autogen, elixir-format
 msgid "Circle"
 msgstr ""
 
-#: lib/another_tracking_tool_web/live/lists_live/index.ex:84
+#: lib/another_tracking_tool_web/live/lists_live/index.ex:90
 #, elixir-autogen, elixir-format
 msgid "Create list"
 msgstr ""
@@ -108,7 +108,7 @@ msgstr ""
 msgid "List not found."
 msgstr ""
 
-#: lib/another_tracking_tool_web/live/lists_live/index.ex:52
+#: lib/another_tracking_tool_web/live/lists_live/index.ex:58
 #: lib/another_tracking_tool_web/live/lists_live/show.ex:150
 #: lib/another_tracking_tool_web/live/lists_live/status.ex:50
 #, elixir-autogen, elixir-format
@@ -121,7 +121,7 @@ msgid "Name"
 msgstr ""
 
 #: lib/another_tracking_tool_web/components/list_hub_components.ex:82
-#: lib/another_tracking_tool_web/live/lists_live/index.ex:83
+#: lib/another_tracking_tool_web/live/lists_live/index.ex:89
 #, elixir-autogen, elixir-format
 msgid "New list"
 msgstr ""
@@ -131,17 +131,17 @@ msgstr ""
 msgid "Nothing matches “%{query}”."
 msgstr ""
 
-#: lib/another_tracking_tool_web/components/list_hub_components.ex:169
+#: lib/another_tracking_tool_web/components/list_hub_components.ex:172
 #, elixir-autogen, elixir-format
 msgid "Only you"
 msgstr ""
 
-#: lib/another_tracking_tool_web/components/list_hub_components.ex:166
+#: lib/another_tracking_tool_web/components/list_hub_components.ex:169
 #, elixir-autogen, elixir-format
 msgid "Private"
 msgstr ""
 
-#: lib/another_tracking_tool_web/components/list_hub_components.ex:170
+#: lib/another_tracking_tool_web/components/list_hub_components.ex:173
 #, elixir-autogen, elixir-format
 msgid "Ready to share with your circle"
 msgstr ""
@@ -196,7 +196,7 @@ msgstr ""
 msgid "Who can see it"
 msgstr ""
 
-#: lib/another_tracking_tool_web/live/lists_live/index.ex:71
+#: lib/another_tracking_tool_web/live/lists_live/index.ex:77
 #, elixir-autogen, elixir-format
 msgid "Your lists · %{count}"
 msgstr ""
@@ -206,7 +206,7 @@ msgstr ""
 msgid "Your rating"
 msgstr ""
 
-#: lib/another_tracking_tool_web/live/lists_live/index.ex:54
+#: lib/another_tracking_tool_web/live/lists_live/index.ex:60
 #, elixir-autogen, elixir-format
 msgid "Your tracking fills the status shelves. You build the rest."
 msgstr ""
@@ -219,4 +219,9 @@ msgstr ""
 #: lib/another_tracking_tool_web/live/lists_live/status.ex:76
 #, elixir-autogen, elixir-format
 msgid "Set this status from a title page, or find something new in Discover."
+msgstr ""
+
+#: lib/another_tracking_tool_web/components/list_hub_components.ex:159
+#, elixir-autogen, elixir-format
+msgid "Everything"
 msgstr ""

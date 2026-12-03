@@ -11,7 +11,7 @@ msgstr ""
 "Language: fr\n"
 "Plural-Forms: nplurals=2; plural=(n>1);\n"
 
-#: lib/another_tracking_tool_web/components/list_hub_components.ex:159
+#: lib/another_tracking_tool_web/components/list_hub_components.ex:162
 #, elixir-autogen, elixir-format
 msgid "%{count} title"
 msgid_plural "%{count} titles"
@@ -33,7 +33,7 @@ msgstr "Ajouter des titres"
 msgid "Added"
 msgstr "Ajouté"
 
-#: lib/another_tracking_tool_web/live/lists_live/index.ex:58
+#: lib/another_tracking_tool_web/live/lists_live/index.ex:64
 #, elixir-autogen, elixir-format
 msgid "By status"
 msgstr "Par statut"
@@ -43,12 +43,12 @@ msgstr "Par statut"
 msgid "Cancel"
 msgstr "Annuler"
 
-#: lib/another_tracking_tool_web/components/list_hub_components.ex:167
+#: lib/another_tracking_tool_web/components/list_hub_components.ex:170
 #, elixir-autogen, elixir-format
 msgid "Circle"
 msgstr "Cercle"
 
-#: lib/another_tracking_tool_web/live/lists_live/index.ex:84
+#: lib/another_tracking_tool_web/live/lists_live/index.ex:90
 #, elixir-autogen, elixir-format
 msgid "Create list"
 msgstr "Créer la liste"
@@ -108,7 +108,7 @@ msgstr "La garder"
 msgid "List not found."
 msgstr "Liste introuvable."
 
-#: lib/another_tracking_tool_web/live/lists_live/index.ex:52
+#: lib/another_tracking_tool_web/live/lists_live/index.ex:58
 #: lib/another_tracking_tool_web/live/lists_live/show.ex:150
 #: lib/another_tracking_tool_web/live/lists_live/status.ex:50
 #, elixir-autogen, elixir-format
@@ -121,7 +121,7 @@ msgid "Name"
 msgstr "Nom"
 
 #: lib/another_tracking_tool_web/components/list_hub_components.ex:82
-#: lib/another_tracking_tool_web/live/lists_live/index.ex:83
+#: lib/another_tracking_tool_web/live/lists_live/index.ex:89
 #, elixir-autogen, elixir-format
 msgid "New list"
 msgstr "Nouvelle liste"
@@ -131,17 +131,17 @@ msgstr "Nouvelle liste"
 msgid "Nothing matches “%{query}”."
 msgstr "Rien ne correspond à « %{query} »."
 
-#: lib/another_tracking_tool_web/components/list_hub_components.ex:169
+#: lib/another_tracking_tool_web/components/list_hub_components.ex:172
 #, elixir-autogen, elixir-format
 msgid "Only you"
 msgstr "Vous uniquement"
 
-#: lib/another_tracking_tool_web/components/list_hub_components.ex:166
+#: lib/another_tracking_tool_web/components/list_hub_components.ex:169
 #, elixir-autogen, elixir-format
 msgid "Private"
 msgstr "Privée"
 
-#: lib/another_tracking_tool_web/components/list_hub_components.ex:170
+#: lib/another_tracking_tool_web/components/list_hub_components.ex:173
 #, elixir-autogen, elixir-format
 msgid "Ready to share with your circle"
 msgstr "Prête à partager avec votre cercle"
@@ -196,7 +196,7 @@ msgstr "Titre"
 msgid "Who can see it"
 msgstr "Qui peut la voir"
 
-#: lib/another_tracking_tool_web/live/lists_live/index.ex:71
+#: lib/another_tracking_tool_web/live/lists_live/index.ex:77
 #, elixir-autogen, elixir-format
 msgid "Your lists · %{count}"
 msgstr "Vos listes · %{count}"
@@ -206,7 +206,7 @@ msgstr "Vos listes · %{count}"
 msgid "Your rating"
 msgstr "Votre note"
 
-#: lib/another_tracking_tool_web/live/lists_live/index.ex:54
+#: lib/another_tracking_tool_web/live/lists_live/index.ex:60
 #, elixir-autogen, elixir-format
 msgid "Your tracking fills the status shelves. You build the rest."
 msgstr "Votre suivi remplit les statuts. Le reste, c’est vous qui le composez."
@@ -220,3 +220,8 @@ msgstr "Retour aux listes"
 #, elixir-autogen, elixir-format
 msgid "Set this status from a title page, or find something new in Discover."
 msgstr "Choisissez ce statut depuis la page d’un titre, ou trouvez du nouveau dans Découvrir."
+
+#: lib/another_tracking_tool_web/components/list_hub_components.ex:159
+#, elixir-autogen, elixir-format
+msgid "Everything"
+msgstr "Tout"

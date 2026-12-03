@@ -31,7 +31,7 @@ defmodule AnotherTrackingToolWeb.ListHubComponents do
         </span>
       </span>
       <span class="flex min-w-0 flex-col">
-        <span class="text-sm font-extrabold">{watch_status_label(@status)}</span>
+        <span class="text-sm font-extrabold">{status_card_label(@status)}</span>
         <span class="text-[13px] text-ink-soft">{titles_count(@count)}</span>
       </span>
     </.link>
@@ -155,6 +155,9 @@ defmodule AnotherTrackingToolWeb.ListHubComponents do
     </div>
     """
   end
+
+  defp status_card_label(:all), do: dgettext("lists", "Everything")
+  defp status_card_label(status), do: watch_status_label(status)
 
   def titles_count(count), do: dngettext("lists", "%{count} title", "%{count} titles", count)
 

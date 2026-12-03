@@ -20,6 +20,8 @@ defmodule AnotherTrackingToolWeb.ListsLive.IndexTest do
     assert lv |> element("#status-card-planned") |> render() =~ "1 title"
     assert lv |> element("#status-card-watching") |> render() =~ "0 titles"
     assert has_element?(lv, ~s(#status-card-planned[href="/lists/status/planned"]))
+    assert lv |> element("#status-card-all") |> render() =~ "Everything"
+    assert has_element?(lv, ~s(#status-card-all[href="/lists/status/all"]))
   end
 
   test "shows only my lists, with count and visibility", %{conn: conn, user: user} do
