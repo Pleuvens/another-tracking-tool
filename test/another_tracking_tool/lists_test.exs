@@ -110,6 +110,18 @@ defmodule AnotherTrackingTool.ListsTest do
       assert titles_of(list, :rating) == ["beta", "Gamma", "Alpha"]
     end
 
+    test "says which of my lists hold a title", %{user: user} do
+      holding = media_list_fixture(user, %{name: "Holding"})
+      _other = media_list_fixture(user, %{name: "Other"})
+      media_list_fixture(user_fixture())
+      movie = media_item_fixture()
+      {:ok, _} = Lists.add_title(holding, movie)
+
+      memberships = Map.new(Lists.list_memberships(user, movie), &{&1.list.name, &1.holds_title?})
+
+      assert memberships == %{"Holding" => true, "Other" => false}
+    end
+
     test "deleting a list keeps your tracking", %{user: user} do
       list = media_list_fixture(user)
       movie = media_item_fixture()

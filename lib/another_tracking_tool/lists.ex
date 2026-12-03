@@ -109,6 +109,17 @@ defmodule AnotherTrackingTool.Lists do
   defp order_titles_by(query, :rating),
     do: order_by(query, [i, _m, e], desc_nulls_last: e.rating, desc: i.inserted_at)
 
+  def list_memberships(%User{id: user_id}, %MediaItem{id: media_item_id}) do
+    Repo.all(
+      from l in MediaList,
+        left_join: i in MediaListItem,
+        on: i.media_list_id == l.id and i.media_item_id == ^media_item_id,
+        where: l.user_id == ^user_id,
+        order_by: [asc: l.inserted_at, asc: l.id],
+        select: %{list: l, holds_title?: not is_nil(i.id)}
+    )
+  end
+
   def add_title(%MediaList{id: list_id}, %MediaItem{id: media_item_id}) do
     Repo.insert(%MediaListItem{media_list_id: list_id, media_item_id: media_item_id},
       on_conflict: :nothing,
