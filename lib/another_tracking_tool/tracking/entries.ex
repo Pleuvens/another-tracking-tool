@@ -72,6 +72,16 @@ defmodule AnotherTrackingTool.Tracking.Entries do
     |> Repo.all()
   end
 
+  def media_items_with_status(status, kind) do
+    Repo.all(
+      from m in MediaItem,
+        join: e in WatchEntry,
+        on: e.media_item_id == m.id,
+        where: e.status == ^status and m.kind == ^kind,
+        distinct: true
+    )
+  end
+
   def get_entry(%User{id: user_id}, %MediaItem{id: media_item_id}),
     do: Repo.get_by(WatchEntry, user_id: user_id, media_item_id: media_item_id)
 

@@ -100,10 +100,26 @@ defmodule AnotherTrackingTool.Catalog do
   def fetch_tv_episode_by_tvdb_id(tvdb_id, season_number, episode_number) do
     with {:ok, show_tmdb_id} <- Providers.Tmdb.show_id_for_tvdb_episode(tvdb_id),
          {:ok, show} <- fetch_tv_with_episodes(show_tmdb_id) do
-      case get_episode(show, season_number, episode_number) do
-        nil -> {:error, :episode_not_found}
-        episode -> {:ok, episode}
-      end
+      find_or_refresh_episode(show, season_number, episode_number)
+    end
+  end
+
+  defp find_or_refresh_episode(show, season_number, episode_number) do
+    case get_episode(show, season_number, episode_number) do
+      nil -> refresh_and_find_episode(show, season_number, episode_number)
+      episode -> {:ok, episode}
+    end
+  end
+
+  defp refresh_and_find_episode(show, season_number, episode_number) do
+    provider = provider_for(:tv)
+
+    with {:ok, show} <- provider.enrich(show),
+         :ok <- provider.sync_season(show, season_number),
+         %Episode{} = episode <- get_episode(show, season_number, episode_number) do
+      {:ok, episode}
+    else
+      _missing -> {:error, :episode_not_found}
     end
   end
 
@@ -159,14 +175,28 @@ defmodule AnotherTrackingTool.Catalog do
     |> Map.new(&{&1.tmdb_id, &1})
   end
 
-  def ensure_details(%MediaItem{details_synced_at: nil} = media_item) do
+  def ensure_details(%MediaItem{details_synced_at: nil} = media_item),
+    do: refresh_details(media_item)
+
+  def ensure_details(%MediaItem{} = media_item), do: {:ok, media_item}
+
+  def refresh_details(%MediaItem{} = media_item) do
     with {:ok, _job} <-
            %{media_item_id: media_item.id} |> EnrichMediaItemWorker.new() |> Oban.insert() do
       {:ok, media_item}
     end
   end
 
-  def ensure_details(%MediaItem{} = media_item), do: {:ok, media_item}
+  def films_missing_runtime(synced_before, limit) do
+    Repo.all(
+      from m in MediaItem,
+        where:
+          m.kind == :movie and is_nil(m.runtime) and not is_nil(m.details_synced_at) and
+            m.details_synced_at < ^synced_before,
+        order_by: [asc: m.details_synced_at, asc: m.id],
+        limit: ^limit
+    )
+  end
 
   def fetch_and_enrich(source, source_id, kind, fallback_attrs \\ %{}) do
     case get_by_external(source, source_id, kind: kind) do
