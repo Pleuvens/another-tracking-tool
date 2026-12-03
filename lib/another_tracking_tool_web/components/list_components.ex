@@ -26,6 +26,7 @@ defmodule AnotherTrackingToolWeb.ListComponents do
   attr :entries, :list, required: true
   attr :progress, :map, required: true
   attr :seasons, :map, required: true
+  slot :tile_action
 
   def tile_grid(assigns) do
     assigns =
@@ -37,32 +38,31 @@ defmodule AnotherTrackingToolWeb.ListComponents do
 
     ~H"""
     <div class="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5">
-      <.link
-        :for={tile <- @tiles}
-        navigate={~p"/media/#{tile.entry.media_item_id}"}
-        class="flex flex-col gap-2"
-      >
-        <div class="relative">
-          <.poster
-            src={tmdb_image(tile.entry.media_item.poster_path)}
-            alt={MediaItem.display_title(tile.entry.media_item)}
-          />
-          <.status_pill
-            :if={tile.season}
-            status={tile.entry.status}
-            label={"S#{tile.season}"}
-            class="absolute left-4 top-4"
-          />
-          <.seen_badge :if={tile.seen?} />
-        </div>
+      <div :for={tile <- @tiles} class="group relative">
+        <.link navigate={~p"/media/#{tile.entry.media_item_id}"} class="flex flex-col gap-2">
+          <div class="relative">
+            <.poster
+              src={tmdb_image(tile.entry.media_item.poster_path)}
+              alt={MediaItem.display_title(tile.entry.media_item)}
+            />
+            <.status_pill
+              :if={tile.season}
+              status={tile.entry.status}
+              label={"S#{tile.season}"}
+              class="absolute left-4 top-4"
+            />
+            <.seen_badge :if={tile.seen?} />
+          </div>
 
-        <span class="font-display text-sm font-bold text-ink">
-          {MediaItem.display_title(tile.entry.media_item)}
-        </span>
+          <span class="font-display text-sm font-bold text-ink">
+            {MediaItem.display_title(tile.entry.media_item)}
+          </span>
 
-        <.episode_progress :if={tile.progress} progress={tile.progress} />
-        <.stars :if={tile.rating} value={tile.rating} class="text-xs" />
-      </.link>
+          <.episode_progress :if={tile.progress} progress={tile.progress} />
+          <.stars :if={tile.rating} value={tile.rating} class="text-xs" />
+        </.link>
+        {render_slot(@tile_action, tile.entry)}
+      </div>
     </div>
     """
   end
@@ -119,4 +119,22 @@ defmodule AnotherTrackingToolWeb.ListComponents do
 
   defp filter_label(:all), do: dgettext("watchlist", "All")
   defp filter_label(status), do: watch_status_label(status)
+
+  def status_title(:all), do: dgettext("lists", "Everything you track")
+  def status_title(status), do: watch_status_label(status)
+
+  attr :navigate, :string, required: true
+  slot :inner_block, required: true
+
+  def back_link(assigns) do
+    ~H"""
+    <.link
+      navigate={@navigate}
+      class="mb-3 inline-flex items-center gap-1 rounded-full py-1 pr-3 pl-1.5 text-sm font-bold text-ink-soft transition-colors hover:bg-paper-2 hover:text-ink"
+    >
+      <.icon name="hero-chevron-left" class="size-4" />
+      {render_slot(@inner_block)}
+    </.link>
+    """
+  end
 end
