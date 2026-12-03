@@ -133,6 +133,57 @@ defmodule AnotherTrackingTool.IntegrationsTest do
     end
   end
 
+  describe "an episode we don't have yet" do
+    setup do
+      show = media_item_fixture(%{kind: :tv, source_id: 1399, details_synced_at: synced()})
+      season = season_fixture(show, %{season_number: 1})
+      episode_fixture(show, season, %{episode_number: 1})
+
+      %{show: show}
+    end
+
+    defp stub_new_season(episodes) do
+      TmdbStub.stub([
+        {"/3/find/9249163", %{"tv_episode_results" => [%{"show_id" => 1399}]}},
+        {"/3/tv/1399",
+         %{
+           "id" => 1399,
+           "name" => "Severance",
+           "overview" => "...",
+           "seasons" => [
+             %{"id" => 1, "season_number" => 1, "name" => "Saison 1"},
+             %{"id" => 2, "season_number" => 2, "name" => "Saison 2"}
+           ]
+         }},
+        {"/3/tv/1399/season/2", %{"episodes" => episodes}}
+      ])
+    end
+
+    test "refreshes the show once and records the watch" do
+      user = mapped_user("7")
+
+      stub_new_season([
+        %{"id" => 20, "season_number" => 2, "episode_number" => 1, "name" => "New"}
+      ])
+
+      event = watched_event("7", %{type: :episode, tvdb_id: 9_249_163, season: 2, episode: 1})
+      Integrations.ingest(:plex, [event])
+
+      assert [%EpisodeWatch{user_id: user_id}] = Repo.all(EpisodeWatch)
+      assert user_id == user.id
+    end
+
+    test "gives up when TMDB doesn't have it either" do
+      mapped_user("7")
+      stub_new_season([])
+
+      event = watched_event("7", %{type: :episode, tvdb_id: 9_249_163, season: 2, episode: 9})
+      Integrations.ingest(:plex, [event])
+
+      assert Repo.all(EpisodeWatch) == []
+    end
+  end
+
   describe "connectors and raw ingest" do
     test "connector/1 returns the module for a source" do
       assert Integrations.connector(:plex) == Plex

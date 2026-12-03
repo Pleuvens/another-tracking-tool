@@ -100,10 +100,26 @@ defmodule AnotherTrackingTool.Catalog do
   def fetch_tv_episode_by_tvdb_id(tvdb_id, season_number, episode_number) do
     with {:ok, show_tmdb_id} <- Providers.Tmdb.show_id_for_tvdb_episode(tvdb_id),
          {:ok, show} <- fetch_tv_with_episodes(show_tmdb_id) do
-      case get_episode(show, season_number, episode_number) do
-        nil -> {:error, :episode_not_found}
-        episode -> {:ok, episode}
-      end
+      find_or_refresh_episode(show, season_number, episode_number)
+    end
+  end
+
+  defp find_or_refresh_episode(show, season_number, episode_number) do
+    case get_episode(show, season_number, episode_number) do
+      nil -> refresh_and_find_episode(show, season_number, episode_number)
+      episode -> {:ok, episode}
+    end
+  end
+
+  defp refresh_and_find_episode(show, season_number, episode_number) do
+    provider = provider_for(:tv)
+
+    with {:ok, show} <- provider.enrich(show),
+         :ok <- provider.sync_season(show, season_number),
+         %Episode{} = episode <- get_episode(show, season_number, episode_number) do
+      {:ok, episode}
+    else
+      _missing -> {:error, :episode_not_found}
     end
   end
 
