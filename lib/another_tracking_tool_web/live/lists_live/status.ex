@@ -1,14 +1,13 @@
 defmodule AnotherTrackingToolWeb.ListsLive.Status do
   use AnotherTrackingToolWeb, :live_view
 
-  alias AnotherTrackingTool.Tracking
-  alias AnotherTrackingTool.WatchStatuses
+  alias AnotherTrackingTool.{ListSorts, Tracking, WatchStatuses}
   alias AnotherTrackingToolWeb.ListComponents
 
   @impl true
   def mount(_params, _session, socket) do
     if connected?(socket), do: Tracking.subscribe_activity()
-    {:ok, socket}
+    {:ok, assign(socket, :sort, ListSorts.default())}
   end
 
   @impl true
@@ -17,6 +16,10 @@ defmodule AnotherTrackingToolWeb.ListsLive.Status do
   end
 
   @impl true
+  def handle_event("set_sort", %{"sort" => sort}, socket) do
+    {:noreply, socket |> assign(:sort, ListSorts.from_string(sort)) |> load()}
+  end
+
   def handle_event("set_status_filter", %{"status" => status}, socket) do
     {:noreply, push_patch(socket, to: ~p"/lists/status/#{status}")}
   end
@@ -28,7 +31,7 @@ defmodule AnotherTrackingToolWeb.ListsLive.Status do
 
   defp load(socket) do
     user = me(socket)
-    entries = Tracking.my_list(user, socket.assigns.status)
+    entries = Tracking.my_list(user, socket.assigns.status, socket.assigns.sort)
     show_ids = Enum.map(entries, & &1.media_item_id)
 
     socket
@@ -54,6 +57,7 @@ defmodule AnotherTrackingToolWeb.ListsLive.Status do
       <Layouts.page_header>{ListComponents.status_title(@status)}</Layouts.page_header>
 
       <ListComponents.status_filters status={@status} counts={@counts} />
+      <ListComponents.sort_chips :if={@entries != []} sort={@sort} />
 
       <div :if={@entries == []} class="mt-6">
         <.empty_state :if={@status == :all} title={dgettext("watchlist", "Your list is empty")}>

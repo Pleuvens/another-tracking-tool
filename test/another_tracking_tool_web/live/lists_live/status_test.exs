@@ -154,4 +154,14 @@ defmodule AnotherTrackingToolWeb.ListsLive.StatusTest do
 
     assert render(lv) =~ "All"
   end
+
+  test "sorts by title", %{conn: conn, user: user} do
+    {:ok, _} = Tracking.set_status(user, media_item_fixture(%{title_fr: "Alpha"}), :planned)
+    {:ok, _} = Tracking.set_status(user, media_item_fixture(%{title_fr: "Beta"}), :planned)
+
+    {:ok, lv, _html} = live(conn, ~p"/lists/status/planned")
+    html = lv |> element("#sort-chips button", "Title") |> render_click()
+
+    assert html =~ ~r/Alpha.*Beta/s
+  end
 end

@@ -11,94 +11,94 @@ msgstr ""
 "Language: fr\n"
 "Plural-Forms: nplurals=2; plural=(n>1);\n"
 
-#: lib/another_tracking_tool_web/components/list_hub_components.ex:160
+#: lib/another_tracking_tool_web/components/list_hub_components.ex:159
 #, elixir-autogen, elixir-format
 msgid "%{count} title"
 msgid_plural "%{count} titles"
 msgstr[0] "%{count} titre"
 msgstr[1] "%{count} titres"
 
-#: lib/another_tracking_tool_web/live/lists_live/show.ex:305
+#: lib/another_tracking_tool_web/live/lists_live/show.ex:297
 #, elixir-autogen, elixir-format
 msgid "Add"
 msgstr "Ajouter"
 
-#: lib/another_tracking_tool_web/live/lists_live/show.ex:180
+#: lib/another_tracking_tool_web/live/lists_live/show.ex:182
 #, elixir-autogen, elixir-format
 msgid "Add titles"
 msgstr "Ajouter des titres"
 
-#: lib/another_tracking_tool_web/live/lists_live/show.ex:305
+#: lib/another_tracking_tool_web/live/lists_live/show.ex:297
 #, elixir-autogen, elixir-format
 msgid "Added"
 msgstr "Ajouté"
 
-#: lib/another_tracking_tool_web/live/lists_live/index.ex:56
+#: lib/another_tracking_tool_web/live/lists_live/index.ex:58
 #, elixir-autogen, elixir-format
 msgid "By status"
 msgstr "Par statut"
 
-#: lib/another_tracking_tool_web/components/list_hub_components.ex:151
+#: lib/another_tracking_tool_web/components/list_hub_components.ex:150
 #, elixir-autogen, elixir-format
 msgid "Cancel"
 msgstr "Annuler"
 
-#: lib/another_tracking_tool_web/components/list_hub_components.ex:168
+#: lib/another_tracking_tool_web/components/list_hub_components.ex:167
 #, elixir-autogen, elixir-format
 msgid "Circle"
 msgstr "Cercle"
 
-#: lib/another_tracking_tool_web/live/lists_live/index.ex:82
+#: lib/another_tracking_tool_web/live/lists_live/index.ex:84
 #, elixir-autogen, elixir-format
 msgid "Create list"
 msgstr "Créer la liste"
 
-#: lib/another_tracking_tool_web/live/lists_live/show.ex:176
+#: lib/another_tracking_tool_web/live/lists_live/show.ex:178
 #, elixir-autogen, elixir-format
 msgid "Delete"
 msgstr "Supprimer"
 
-#: lib/another_tracking_tool_web/live/lists_live/show.ex:200
+#: lib/another_tracking_tool_web/live/lists_live/show.ex:202
 #, elixir-autogen, elixir-format
 msgid "Delete list"
 msgstr "Supprimer la liste"
 
-#: lib/another_tracking_tool_web/live/lists_live/show.ex:192
+#: lib/another_tracking_tool_web/live/lists_live/show.ex:194
 #, elixir-autogen, elixir-format
 msgid "Delete “%{name}”?"
 msgstr "Supprimer « %{name} » ?"
 
-#: lib/another_tracking_tool_web/live/lists_live/show.ex:88
+#: lib/another_tracking_tool_web/live/lists_live/show.ex:89
 #, elixir-autogen, elixir-format
 msgid "Deleted %{name}."
 msgstr "%{name} supprimée."
 
-#: lib/another_tracking_tool_web/components/list_hub_components.ex:127
+#: lib/another_tracking_tool_web/components/list_hub_components.ex:126
 #, elixir-autogen, elixir-format
 msgid "Description (optional)"
 msgstr "Description (facultative)"
 
-#: lib/another_tracking_tool_web/live/lists_live/show.ex:180
+#: lib/another_tracking_tool_web/live/lists_live/show.ex:182
 #, elixir-autogen, elixir-format
 msgid "Done"
 msgstr "Terminé"
 
-#: lib/another_tracking_tool_web/live/lists_live/show.ex:170
+#: lib/another_tracking_tool_web/live/lists_live/show.ex:172
 #, elixir-autogen, elixir-format
 msgid "Edit"
 msgstr "Modifier"
 
-#: lib/another_tracking_tool_web/live/lists_live/show.ex:275
+#: lib/another_tracking_tool_web/live/lists_live/show.ex:267
 #, elixir-autogen, elixir-format
 msgid "Edit list"
 msgstr "Modifier la liste"
 
-#: lib/another_tracking_tool_web/components/list_components.ex:123
+#: lib/another_tracking_tool_web/components/list_components.ex:147
 #, elixir-autogen, elixir-format
 msgid "Everything you track"
 msgstr "Tout ce que vous suivez"
 
-#: lib/another_tracking_tool_web/live/lists_live/show.ex:197
+#: lib/another_tracking_tool_web/live/lists_live/show.ex:199
 #, elixir-autogen, elixir-format
 msgid "Keep it"
 msgstr "La garder"
@@ -108,105 +108,105 @@ msgstr "La garder"
 msgid "List not found."
 msgstr "Liste introuvable."
 
-#: lib/another_tracking_tool_web/live/lists_live/index.ex:50
-#: lib/another_tracking_tool_web/live/lists_live/show.ex:148
-#: lib/another_tracking_tool_web/live/lists_live/status.ex:52
+#: lib/another_tracking_tool_web/live/lists_live/index.ex:52
+#: lib/another_tracking_tool_web/live/lists_live/show.ex:150
+#: lib/another_tracking_tool_web/live/lists_live/status.ex:55
 #, elixir-autogen, elixir-format
 msgid "Lists"
 msgstr "Listes"
 
-#: lib/another_tracking_tool_web/components/list_hub_components.ex:122
+#: lib/another_tracking_tool_web/components/list_hub_components.ex:121
 #, elixir-autogen, elixir-format
 msgid "Name"
 msgstr "Nom"
 
-#: lib/another_tracking_tool_web/components/list_hub_components.ex:83
-#: lib/another_tracking_tool_web/live/lists_live/index.ex:81
+#: lib/another_tracking_tool_web/components/list_hub_components.ex:82
+#: lib/another_tracking_tool_web/live/lists_live/index.ex:83
 #, elixir-autogen, elixir-format
 msgid "New list"
 msgstr "Nouvelle liste"
 
-#: lib/another_tracking_tool_web/live/lists_live/show.ex:228
+#: lib/another_tracking_tool_web/live/lists_live/show.ex:230
 #, elixir-autogen, elixir-format
 msgid "Nothing matches “%{query}”."
 msgstr "Rien ne correspond à « %{query} »."
 
-#: lib/another_tracking_tool_web/components/list_hub_components.ex:170
+#: lib/another_tracking_tool_web/components/list_hub_components.ex:169
 #, elixir-autogen, elixir-format
 msgid "Only you"
 msgstr "Vous uniquement"
 
-#: lib/another_tracking_tool_web/components/list_hub_components.ex:167
+#: lib/another_tracking_tool_web/components/list_hub_components.ex:166
 #, elixir-autogen, elixir-format
 msgid "Private"
 msgstr "Privée"
 
-#: lib/another_tracking_tool_web/components/list_hub_components.ex:171
+#: lib/another_tracking_tool_web/components/list_hub_components.ex:170
 #, elixir-autogen, elixir-format
 msgid "Ready to share with your circle"
 msgstr "Prête à partager avec votre cercle"
 
-#: lib/another_tracking_tool_web/live/lists_live/show.ex:311
+#: lib/another_tracking_tool_web/components/list_components.ex:143
 #, elixir-autogen, elixir-format
 msgid "Recently added"
 msgstr "Ajout récent"
 
-#: lib/another_tracking_tool_web/live/lists_live/show.ex:260
+#: lib/another_tracking_tool_web/live/lists_live/show.ex:252
 #, elixir-autogen, elixir-format
 msgid "Remove %{title} from this list"
 msgstr "Retirer %{title} de cette liste"
 
-#: lib/another_tracking_tool_web/live/lists_live/show.ex:276
+#: lib/another_tracking_tool_web/live/lists_live/show.ex:268
 #, elixir-autogen, elixir-format
 msgid "Save"
 msgstr "Enregistrer"
 
-#: lib/another_tracking_tool_web/live/lists_live/show.ex:215
+#: lib/another_tracking_tool_web/live/lists_live/show.ex:217
 #, elixir-autogen, elixir-format
 msgid "Search a film or a series"
 msgstr "Chercher un film ou une série"
 
-#: lib/another_tracking_tool_web/live/lists_live/show.ex:246
+#: lib/another_tracking_tool_web/live/lists_live/show.ex:238
 #, elixir-autogen, elixir-format
 msgid "Search for titles to add, or use “Add to list” on any title page. You don’t need to track a title to save it here."
 msgstr "Cherchez des titres à ajouter, ou utilisez « Ajouter à une liste » sur la page d’un titre. Pas besoin de suivre un titre pour l’enregistrer ici."
 
-#: lib/another_tracking_tool_web/live/lists_live/show.ex:233
+#: lib/another_tracking_tool_web/components/list_components.ex:130
 #, elixir-autogen, elixir-format
 msgid "Sort"
 msgstr "Trier"
 
-#: lib/another_tracking_tool_web/live/lists_live/show.ex:193
+#: lib/another_tracking_tool_web/live/lists_live/show.ex:195
 #, elixir-autogen, elixir-format
 msgid "The titles stay in your tracking."
 msgstr "Les titres restent dans votre suivi."
 
-#: lib/another_tracking_tool_web/live/lists_live/show.ex:245
+#: lib/another_tracking_tool_web/live/lists_live/show.ex:237
 #, elixir-autogen, elixir-format
 msgid "This list is empty"
 msgstr "Cette liste est vide"
 
-#: lib/another_tracking_tool_web/live/lists_live/show.ex:312
+#: lib/another_tracking_tool_web/components/list_components.ex:144
 #, elixir-autogen, elixir-format
 msgid "Title"
 msgstr "Titre"
 
-#: lib/another_tracking_tool_web/components/list_hub_components.ex:131
+#: lib/another_tracking_tool_web/components/list_hub_components.ex:130
 #, elixir-autogen, elixir-format
 msgid "Who can see it"
 msgstr "Qui peut la voir"
 
-#: lib/another_tracking_tool_web/live/lists_live/index.ex:69
+#: lib/another_tracking_tool_web/live/lists_live/index.ex:71
 #, elixir-autogen, elixir-format
 msgid "Your lists · %{count}"
 msgstr "Vos listes · %{count}"
 
-#: lib/another_tracking_tool_web/live/lists_live/show.ex:313
+#: lib/another_tracking_tool_web/components/list_components.ex:145
 #, elixir-autogen, elixir-format
 msgid "Your rating"
 msgstr "Votre note"
 
-#: lib/another_tracking_tool_web/live/lists_live/index.ex:52
+#: lib/another_tracking_tool_web/live/lists_live/index.ex:54
 #, elixir-autogen, elixir-format
 msgid "Your tracking fills the status shelves. You build the rest."
 msgstr "Votre suivi remplit les statuts. Le reste, c’est vous qui le composez."

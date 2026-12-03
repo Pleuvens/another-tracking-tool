@@ -21,37 +21,37 @@ msgstr "%{watched} sur %{total} épisodes"
 msgid "All"
 msgstr "Tout"
 
-#: lib/another_tracking_tool_web/live/lists_live/status.ex:76
+#: lib/another_tracking_tool_web/live/lists_live/status.ex:80
 #, elixir-autogen, elixir-format
 msgid "Nothing with that status"
 msgstr "Rien avec ce statut"
 
-#: lib/another_tracking_tool_web/live/lists_live/status.ex:60
+#: lib/another_tracking_tool_web/live/lists_live/status.ex:64
 #, elixir-autogen, elixir-format
 msgid "Add a film or a series from Discover, or bring over what you already track elsewhere."
 msgstr "Ajoutez un film ou une série depuis Découvrir, ou importez ce que vous suivez ailleurs."
 
-#: lib/another_tracking_tool_web/live/lists_live/status.ex:69
+#: lib/another_tracking_tool_web/live/lists_live/status.ex:73
 #, elixir-autogen, elixir-format
 msgid "Import a CSV"
 msgstr "Importer un CSV"
 
-#: lib/another_tracking_tool_web/live/lists_live/status.ex:78
+#: lib/another_tracking_tool_web/live/lists_live/status.ex:82
 #, elixir-autogen, elixir-format
 msgid "Pick another filter, or add something new from Discover."
 msgstr "Choisissez un autre filtre, ou ajoutez du neuf depuis Découvrir."
 
-#: lib/another_tracking_tool_web/live/lists_live/status.ex:66
+#: lib/another_tracking_tool_web/live/lists_live/status.ex:70
 #, elixir-autogen, elixir-format
 msgid "Search"
 msgstr "Chercher"
 
-#: lib/another_tracking_tool_web/live/lists_live/status.ex:81
+#: lib/another_tracking_tool_web/live/lists_live/status.ex:85
 #, elixir-autogen, elixir-format
 msgid "Show everything"
 msgstr "Tout afficher"
 
-#: lib/another_tracking_tool_web/live/lists_live/status.ex:59
+#: lib/another_tracking_tool_web/live/lists_live/status.ex:63
 #, elixir-autogen, elixir-format
 msgid "Your list is empty"
 msgstr "Votre liste est vide"
