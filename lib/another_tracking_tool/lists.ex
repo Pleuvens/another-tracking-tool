@@ -2,7 +2,7 @@ defmodule AnotherTrackingTool.Lists do
   import Ecto.Query
 
   alias AnotherTrackingTool.Accounts.User
-  alias AnotherTrackingTool.Catalog.MediaItem
+  alias AnotherTrackingTool.Catalog.{MediaItem, TitleOrder}
   alias AnotherTrackingTool.Lists.{MediaList, MediaListItem}
   alias AnotherTrackingTool.Repo
   alias AnotherTrackingTool.Tracking.WatchEntry
@@ -91,6 +91,7 @@ defmodule AnotherTrackingTool.Lists do
   def list_titles(%MediaList{id: list_id, user_id: user_id}, sort) do
     from(i in MediaListItem,
       join: m in assoc(i, :media_item),
+      as: :media_item,
       left_join: e in WatchEntry,
       on: e.media_item_id == m.id and e.user_id == ^user_id,
       where: i.media_list_id == ^list_id,
@@ -103,12 +104,7 @@ defmodule AnotherTrackingTool.Lists do
   defp order_titles_by(query, :added),
     do: order_by(query, [i], desc: i.inserted_at, asc: i.id)
 
-  defp order_titles_by(query, :title) do
-    order_by(query, [_i, m],
-      asc: fragment("lower(coalesce(?, ?, ?))", m.title_fr, m.title_en, m.original_title),
-      asc: m.id
-    )
-  end
+  defp order_titles_by(query, :title), do: TitleOrder.by_display_title(query)
 
   defp order_titles_by(query, :rating),
     do: order_by(query, [i, _m, e], desc_nulls_last: e.rating, desc: i.inserted_at)
