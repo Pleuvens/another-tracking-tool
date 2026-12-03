@@ -80,6 +80,22 @@ defmodule AnotherTrackingTool.Tracking.SuggestionsTest do
     assert first.media_item.title_fr == "Comedy pick"
   end
 
+  test "spreads the deck across genres when scores are close", %{user: user} do
+    drama = genre_fixture(%{name_fr: "Drame"})
+    comedy = genre_fixture(%{name_fr: "Comédie"})
+
+    {:ok, _} = Tracking.mark_watched(user, film("Big drama", [drama], %{runtime: 600}))
+    {:ok, _} = Tracking.mark_watched(user, film("Comedy", [comedy], %{runtime: 300}))
+
+    film("Drama A", [drama])
+    film("Drama B", [drama])
+    film("Comedy pick", [comedy])
+
+    titles = user |> Tracking.suggestions(2) |> Enum.map(& &1.media_item.title_fr)
+
+    assert titles == ["Drama A", "Comedy pick"]
+  end
+
   test "a series rating weighs its episodes", %{user: user} do
     drama = genre_fixture(%{name_fr: "Drame"})
     comedy = genre_fixture(%{name_fr: "Comédie"})

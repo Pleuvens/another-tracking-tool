@@ -2,6 +2,7 @@ defmodule AnotherTrackingTool.Tracking.Suggestions do
   import Ecto.Query
 
   alias AnotherTrackingTool.Accounts.User
+  alias AnotherTrackingTool.Diversity
   alias AnotherTrackingTool.Catalog.MediaItem
   alias AnotherTrackingTool.Repo
 
@@ -18,6 +19,7 @@ defmodule AnotherTrackingTool.Tracking.Suggestions do
   @top_genre_points 8
   @frequent_genre_rank 4
   @circle_rating 4
+  @repeat_genre_penalty 0.7
 
   def suggestions(%User{} = user, limit \\ 10) do
     ranks = genre_ranks(user)
@@ -28,7 +30,7 @@ defmodule AnotherTrackingTool.Tracking.Suggestions do
     candidates
     |> Enum.map(&weigh(&1, ranks, Map.get(fans, &1.id, []), Map.get(hits, &1.id, [])))
     |> Enum.sort_by(&{-&1.score, MediaItem.display_title(&1.media_item)})
-    |> Enum.take(limit)
+    |> Diversity.pick(limit, & &1.score, & &1.main_genre_id, @repeat_genre_penalty)
     |> Enum.map(&Map.take(&1, [:media_item, :reason]))
   end
 
@@ -39,10 +41,14 @@ defmodule AnotherTrackingTool.Tracking.Suggestions do
 
     %{
       media_item: media_item,
+      main_genre_id: main_genre_id(matched),
       score: hit_points + taste_points,
       reason: reason(matched, ranks, fans, hits, hit_points > 0 and hit_points >= taste_points)
     }
   end
+
+  defp main_genre_id([genre | _]), do: genre.id
+  defp main_genre_id([]), do: nil
 
   defp matched_genres(media_item, ranks) do
     media_item.tmdb_genres
