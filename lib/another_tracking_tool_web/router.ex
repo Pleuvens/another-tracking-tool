@@ -77,6 +77,7 @@ defmodule AnotherTrackingToolWeb.Router do
       live "/import", ImportLive, :index
       live "/search", SearchLive, :index
       live "/media/:id", MediaLive.Show, :show
+      live "/media/:id/lists/new", MediaLive.Show, :new_list
     end
 
     live_session :require_admin,

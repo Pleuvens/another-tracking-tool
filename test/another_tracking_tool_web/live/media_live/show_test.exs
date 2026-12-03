@@ -3,8 +3,9 @@ defmodule AnotherTrackingToolWeb.MediaLive.ShowTest do
 
   import Phoenix.LiveViewTest
   import AnotherTrackingTool.CatalogFixtures
+  import AnotherTrackingTool.ListsFixtures
 
-  alias AnotherTrackingTool.Tracking
+  alias AnotherTrackingTool.{Lists, Tracking}
 
   setup %{conn: conn} do
     user = AnotherTrackingTool.AccountsFixtures.user_fixture()
@@ -184,6 +185,37 @@ defmodule AnotherTrackingToolWeb.MediaLive.ShowTest do
 
       assert html =~ "lg:grid-cols-[1fr_280px]"
       assert html =~ "<aside"
+    end
+  end
+
+  describe "add to list" do
+    test "a checkbox per list adds and removes the title", %{conn: conn, user: user, movie: movie} do
+      list = media_list_fixture(user, %{name: "Rainy Sunday"})
+
+      {:ok, lv, _html} = live(conn, ~p"/media/#{movie}")
+
+      lv |> element("#list-picker-#{list.id}") |> render_click()
+      assert [%{holds_title?: true}] = Lists.list_memberships(user, movie)
+      assert has_element?(lv, ~s(#list-picker a[href="/lists/#{list.id}"]))
+
+      lv |> element("#list-picker-#{list.id}") |> render_click()
+      assert [%{holds_title?: false}] = Lists.list_memberships(user, movie)
+    end
+
+    test "a new list starts with this title", %{conn: conn, user: user, movie: movie} do
+      {:ok, lv, _html} = live(conn, ~p"/media/#{movie}")
+
+      lv |> element("#list-picker-new") |> render_click()
+      assert_patch(lv, ~p"/media/#{movie}/lists/new")
+
+      lv
+      |> form("#new-list-form", media_list: %{name: "Best of 2026"})
+      |> render_submit()
+
+      assert_patch(lv, ~p"/media/#{movie}")
+
+      assert [%{list: %{name: "Best of 2026"}, holds_title?: true}] =
+               Lists.list_memberships(user, movie)
     end
   end
 end
