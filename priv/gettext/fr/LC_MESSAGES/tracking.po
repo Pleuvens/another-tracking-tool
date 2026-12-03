@@ -17,7 +17,7 @@ msgstr "Commentaires"
 msgid "No one yet — be the first."
 msgstr "Personne pour l'instant — soyez le premier."
 
-#: lib/another_tracking_tool_web/live/media_live/show.ex:33
+#: lib/another_tracking_tool_web/live/media_live/show.ex:35
 #, elixir-autogen, elixir-format
 msgid "Not found."
 msgstr "Introuvable."

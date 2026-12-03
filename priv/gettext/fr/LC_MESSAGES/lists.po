@@ -49,6 +49,7 @@ msgid "Circle"
 msgstr "Cercle"
 
 #: lib/another_tracking_tool_web/live/lists_live/index.ex:90
+#: lib/another_tracking_tool_web/live/media_live/show.ex:279
 #, elixir-autogen, elixir-format
 msgid "Create list"
 msgstr "Créer la liste"
@@ -122,6 +123,7 @@ msgstr "Nom"
 
 #: lib/another_tracking_tool_web/components/list_hub_components.ex:82
 #: lib/another_tracking_tool_web/live/lists_live/index.ex:89
+#: lib/another_tracking_tool_web/live/media_live/show.ex:278
 #, elixir-autogen, elixir-format
 msgid "New list"
 msgstr "Nouvelle liste"
@@ -225,3 +227,28 @@ msgstr "Choisissez ce statut depuis la page d’un titre, ou trouvez du nouveau 
 #, elixir-autogen, elixir-format
 msgid "Everything"
 msgstr "Tout"
+
+#: lib/another_tracking_tool_web/components/list_picker_components.ex:26
+#, elixir-autogen, elixir-format
+msgid "Add to list"
+msgstr "Ajouter à une liste"
+
+#: lib/another_tracking_tool_web/components/list_picker_components.ex:66
+#, elixir-autogen, elixir-format
+msgid "New list with this title"
+msgstr "Nouvelle liste avec ce titre"
+
+#: lib/another_tracking_tool_web/components/list_picker_components.ex:37
+#, elixir-autogen, elixir-format
+msgid "Save to list"
+msgstr "Enregistrer dans une liste"
+
+#: lib/another_tracking_tool_web/live/media_live/show.ex:71
+#, elixir-autogen, elixir-format
+msgid "Saved to %{name}."
+msgstr "Enregistré dans %{name}."
+
+#: lib/another_tracking_tool_web/components/list_picker_components.ex:57
+#, elixir-autogen, elixir-format
+msgid "You have no lists yet."
+msgstr "Vous n’avez pas encore de liste."
