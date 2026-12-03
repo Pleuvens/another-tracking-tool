@@ -60,6 +60,18 @@ defmodule AnotherTrackingTool.Tracking.Entries do
     |> Enum.group_by(& &1.status, & &1.poster_path)
   end
 
+  def recent_posters(%User{id: user_id}, limit) do
+    from(e in WatchEntry,
+      join: m in assoc(e, :media_item),
+      where: e.user_id == ^user_id,
+      order_by: [desc: e.updated_at, asc: e.id],
+      limit: ^limit,
+      select: m.poster_path
+    )
+    |> with_status(:all)
+    |> Repo.all()
+  end
+
   def get_entry(%User{id: user_id}, %MediaItem{id: media_item_id}),
     do: Repo.get_by(WatchEntry, user_id: user_id, media_item_id: media_item_id)
 

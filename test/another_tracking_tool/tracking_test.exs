@@ -268,6 +268,18 @@ defmodule AnotherTrackingTool.TrackingTest do
     end
   end
 
+  describe "recent_posters" do
+    test "gives my newest posters, leaving not-for-me out", ctx do
+      %{user: user} = ctx
+      kept = media_item_fixture(%{poster_path: "/kept.jpg"})
+      declined = media_item_fixture(%{poster_path: "/declined.jpg"})
+      {:ok, _} = Tracking.set_status(user, kept, :planned)
+      {:ok, _} = Tracking.set_status(user, declined, :not_interested)
+
+      assert Tracking.recent_posters(user, 3) == ["/kept.jpg"]
+    end
+  end
+
   describe "current_seasons" do
     test "gives the furthest season watched per show", ctx do
       %{user: user} = ctx

@@ -20,6 +20,7 @@ defmodule AnotherTrackingTool.Tracking do
   defdelegate my_list(user, status \\ :all, sort \\ :added), to: Entries
   defdelegate status_counts(user), to: Entries
   defdelegate status_posters(user, per_status), to: Entries
+  defdelegate recent_posters(user, limit), to: Entries
   defdelegate get_entry(user, media_item), to: Entries
   defdelegate upsert_entry(user, media_item, attrs), to: Entries
   defdelegate set_status(user, media_item, status), to: Entries
