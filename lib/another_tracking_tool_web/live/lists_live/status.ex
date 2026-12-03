@@ -1,4 +1,4 @@
-defmodule AnotherTrackingToolWeb.WatchlistLive do
+defmodule AnotherTrackingToolWeb.ListsLive.Status do
   use AnotherTrackingToolWeb, :live_view
 
   alias AnotherTrackingTool.Tracking
@@ -8,12 +8,17 @@ defmodule AnotherTrackingToolWeb.WatchlistLive do
   @impl true
   def mount(_params, _session, socket) do
     if connected?(socket), do: Tracking.subscribe_activity()
-    {:ok, socket |> assign(:status, :all) |> load()}
+    {:ok, socket}
+  end
+
+  @impl true
+  def handle_params(%{"status" => status}, _uri, socket) do
+    {:noreply, socket |> assign(:status, filter_from(status)) |> load()}
   end
 
   @impl true
   def handle_event("set_status_filter", %{"status" => status}, socket) do
-    {:noreply, socket |> assign(:status, filter_from(status)) |> load()}
+    {:noreply, push_patch(socket, to: ~p"/lists/status/#{status}")}
   end
 
   @impl true
@@ -42,8 +47,11 @@ defmodule AnotherTrackingToolWeb.WatchlistLive do
   @impl true
   def render(assigns) do
     ~H"""
-    <Layouts.app flash={@flash} current_scope={@current_scope} active={:watchlist}>
-      <Layouts.page_header>{dgettext("watchlist", "My list")}</Layouts.page_header>
+    <Layouts.app flash={@flash} current_scope={@current_scope} active={:lists}>
+      <ListComponents.back_link navigate={~p"/lists"}>
+        {dgettext("lists", "Lists")}
+      </ListComponents.back_link>
+      <Layouts.page_header>{ListComponents.status_title(@status)}</Layouts.page_header>
 
       <ListComponents.status_filters status={@status} counts={@counts} />
 

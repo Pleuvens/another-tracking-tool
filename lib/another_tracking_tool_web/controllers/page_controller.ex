@@ -8,4 +8,6 @@ defmodule AnotherTrackingToolWeb.PageController do
       render(conn, :home)
     end
   end
+
+  def watchlist_moved(conn, _params), do: redirect(conn, to: ~p"/lists")
 end

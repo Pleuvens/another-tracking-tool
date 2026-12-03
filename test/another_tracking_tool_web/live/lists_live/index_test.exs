@@ -58,4 +58,8 @@ defmodule AnotherTrackingToolWeb.ListsLive.IndexTest do
 
     assert html =~ "can&#39;t be blank"
   end
+
+  test "the old watchlist address leads here", %{conn: conn} do
+    assert redirected_to(get(conn, ~p"/watchlist")) == ~p"/lists"
+  end
 end

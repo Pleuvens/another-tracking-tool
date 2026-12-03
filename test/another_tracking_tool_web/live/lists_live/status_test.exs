@@ -1,4 +1,4 @@
-defmodule AnotherTrackingToolWeb.WatchlistLiveTest do
+defmodule AnotherTrackingToolWeb.ListsLive.StatusTest do
   use AnotherTrackingToolWeb.ConnCase, async: true
 
   import Phoenix.LiveViewTest
@@ -18,7 +18,7 @@ defmodule AnotherTrackingToolWeb.WatchlistLiveTest do
     {:ok, _} = Tracking.set_status(user, planned, :planned)
     {:ok, _} = Tracking.set_status(user, watched, :completed)
 
-    {:ok, _lv, html} = live(conn, ~p"/watchlist")
+    {:ok, _lv, html} = live(conn, ~p"/lists/status/all")
 
     assert html =~ "Planned Movie"
     assert html =~ "Watched Movie"
@@ -29,7 +29,7 @@ defmodule AnotherTrackingToolWeb.WatchlistLiveTest do
     theirs = media_item_fixture(%{kind: :movie, title_fr: "Theirs"})
     {:ok, _} = Tracking.set_status(other, theirs, :planned)
 
-    {:ok, _lv, html} = live(conn, ~p"/watchlist")
+    {:ok, _lv, html} = live(conn, ~p"/lists/status/all")
 
     refute html =~ "Theirs"
   end
@@ -40,7 +40,7 @@ defmodule AnotherTrackingToolWeb.WatchlistLiveTest do
     {:ok, _} = Tracking.set_status(user, planned, :planned)
     {:ok, _} = Tracking.set_status(user, watched, :completed)
 
-    {:ok, lv, html} = live(conn, ~p"/watchlist")
+    {:ok, lv, html} = live(conn, ~p"/lists/status/all")
     assert html =~ "All · 2"
     assert html =~ "Planned · 1"
 
@@ -58,7 +58,7 @@ defmodule AnotherTrackingToolWeb.WatchlistLiveTest do
 
     :ok = Tracking.mark_episode(user, watched)
 
-    {:ok, _lv, html} = live(conn, ~p"/watchlist")
+    {:ok, _lv, html} = live(conn, ~p"/lists/status/all")
 
     assert html =~ "Severance"
     assert html =~ "1 of 2 episodes"
@@ -69,7 +69,7 @@ defmodule AnotherTrackingToolWeb.WatchlistLiveTest do
     movie = media_item_fixture(%{kind: :movie, title_fr: "Dune"})
     {:ok, _} = Tracking.rate(user, movie, 4)
 
-    {:ok, _lv, html} = live(conn, ~p"/watchlist")
+    {:ok, _lv, html} = live(conn, ~p"/lists/status/all")
 
     assert html =~ "★"
   end
@@ -78,7 +78,7 @@ defmodule AnotherTrackingToolWeb.WatchlistLiveTest do
     movie = media_item_fixture(%{kind: :movie, title_fr: "Dune"})
     {:ok, _} = Tracking.set_status(user, movie, :planned)
 
-    {:ok, _lv, html} = live(conn, ~p"/watchlist")
+    {:ok, _lv, html} = live(conn, ~p"/lists/status/all")
 
     assert html =~ "Planned"
   end
@@ -87,7 +87,7 @@ defmodule AnotherTrackingToolWeb.WatchlistLiveTest do
     movie = media_item_fixture(%{kind: :movie})
     {:ok, _} = Tracking.set_status(user, movie, :planned)
 
-    {:ok, lv, _html} = live(conn, ~p"/watchlist")
+    {:ok, lv, _html} = live(conn, ~p"/lists/status/all")
     html = lv |> element("button", "Dropped · 0") |> render_click()
 
     assert html =~ "Nothing with that status"
@@ -103,7 +103,7 @@ defmodule AnotherTrackingToolWeb.WatchlistLiveTest do
     declined = media_item_fixture(%{kind: :movie, title_fr: "Declined Movie"})
     {:ok, _} = Tracking.set_status(user, declined, :not_interested)
 
-    {:ok, lv, html} = live(conn, ~p"/watchlist")
+    {:ok, lv, html} = live(conn, ~p"/lists/status/all")
     refute html =~ "Declined Movie"
     assert html =~ "Not for me · 1"
 
@@ -113,7 +113,7 @@ defmodule AnotherTrackingToolWeb.WatchlistLiveTest do
   end
 
   test "an empty list points at the two ways to fill it", %{conn: conn} do
-    {:ok, _lv, html} = live(conn, ~p"/watchlist")
+    {:ok, _lv, html} = live(conn, ~p"/lists/status/all")
 
     assert html =~ "Your list is empty"
     assert html =~ "Search"
@@ -123,7 +123,7 @@ defmodule AnotherTrackingToolWeb.WatchlistLiveTest do
   end
 
   test "reloads when my planned set changes, ignores other users", %{conn: conn, user: user} do
-    {:ok, lv, _html} = live(conn, ~p"/watchlist")
+    {:ok, lv, _html} = live(conn, ~p"/lists/status/all")
 
     # another user's activity is ignored
     other = AccountsFixtures.user_fixture()
@@ -148,10 +148,10 @@ defmodule AnotherTrackingToolWeb.WatchlistLiveTest do
     season = season_fixture(show)
     episode = episode_fixture(show, season)
 
-    {:ok, lv, _html} = live(conn, ~p"/watchlist")
+    {:ok, lv, _html} = live(conn, ~p"/lists/status/all")
 
     Tracking.mark_episode(user, episode)
 
-    assert render(lv) =~ "My list"
+    assert render(lv) =~ "All"
   end
 end
