@@ -27,6 +27,13 @@ defmodule AnotherTrackingTool.Providers.Tmdb do
     end
   end
 
+  @impl true
+  def recommendations(%MediaItem{kind: kind, tmdb_id: tmdb_id}) do
+    with {:ok, %{"results" => results}} <- Tmdb.recommendations(kind, tmdb_id) do
+      {:ok, Enum.map(results, &media_item_attrs(kind, &1))}
+    end
+  end
+
   @doc "Normalized attrs for a page of discover results of a known kind."
   def discover(kind, params, opts \\ []) do
     with {:ok, %{"results" => results}} <- Tmdb.discover(kind, params, opts) do

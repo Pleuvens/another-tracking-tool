@@ -15,6 +15,10 @@ defmodule AnotherTrackingTool.Tmdb do
     get("/#{path(kind)}/#{id}", [append_to_response: "external_ids"] ++ page_lang(opts))
   end
 
+  def recommendations(kind, id, opts \\ []) when kind in @cinema_kinds do
+    get("/#{path(kind)}/#{id}/recommendations", page_lang(opts))
+  end
+
   @doc "A single TV season with its `episodes` list."
   def season(tv_id, season_number, opts \\ []) do
     get("/tv/#{tv_id}/season/#{season_number}", page_lang(opts))
