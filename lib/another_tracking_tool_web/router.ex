@@ -70,6 +70,10 @@ defmodule AnotherTrackingToolWeb.Router do
       live "/users/settings/confirm-email/:token", UserLive.Settings, :confirm_email
       live "/feed", FeedLive, :index
       live "/watchlist", WatchlistLive, :index
+      live "/lists", ListsLive.Index, :index
+      live "/lists/new", ListsLive.Index, :new
+      live "/lists/:id", ListsLive.Show, :show
+      live "/lists/:id/edit", ListsLive.Show, :edit
       live "/import", ImportLive, :index
       live "/search", SearchLive, :index
       live "/media/:id", MediaLive.Show, :show
