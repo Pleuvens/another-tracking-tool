@@ -66,6 +66,20 @@ defmodule AnotherTrackingTool.Tracking.SeedsTest do
              Tracking.loved_seeds(user)
   end
 
+  test "an older favourite weighs less", %{user: user} do
+    old = media_item_fixture(%{title_fr: "Old"})
+
+    {:ok, _} =
+      Tracking.upsert_entry(user, old, %{
+        status: :completed,
+        rating: 5,
+        watched_on: Date.add(Date.utc_today(), -365)
+      })
+
+    assert [%{weight: weight}] = Tracking.loved_seeds(user)
+    assert_in_delta weight, 1.0, 0.01
+  end
+
   test "asks for recommendations only for seeds without a fresh list", %{user: user} do
     missing = media_item_fixture()
 

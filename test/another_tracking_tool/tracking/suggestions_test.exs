@@ -60,6 +60,25 @@ defmodule AnotherTrackingTool.Tracking.SuggestionsTest do
     assert [%{reason: :new}] = Tracking.suggestions(user)
   end
 
+  test "an old binge fades behind what you watch now", %{user: user} do
+    drama = genre_fixture(%{name_fr: "Drame"})
+    comedy = genre_fixture(%{name_fr: "Comédie"})
+
+    old = film("Old drama", [drama], %{runtime: 600})
+
+    {:ok, _} =
+      Tracking.mark_watched(user, old, %{watched_on: Date.add(Date.utc_today(), -365 * 3)})
+
+    recent = film("Recent comedy", [comedy], %{runtime: 200})
+    {:ok, _} = Tracking.mark_watched(user, recent, %{watched_on: Date.utc_today()})
+
+    film("Drama pick", [drama])
+    film("Comedy pick", [comedy])
+
+    assert [first | _] = Tracking.suggestions(user)
+    assert first.media_item.title_fr == "Comedy pick"
+  end
+
   test "a series rating weighs its episodes", %{user: user} do
     drama = genre_fixture(%{name_fr: "Drame"})
     comedy = genre_fixture(%{name_fr: "Comédie"})

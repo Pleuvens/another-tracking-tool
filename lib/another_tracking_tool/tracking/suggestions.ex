@@ -9,6 +9,7 @@ defmodule AnotherTrackingTool.Tracking.Suggestions do
     RatingWeight,
     RecommendationHits,
     Seeds,
+    TasteFade,
     WatchEntry,
     Watched
   }
@@ -86,8 +87,9 @@ defmodule AnotherTrackingTool.Tracking.Suggestions do
 
   defp genre_minutes(%User{id: user_id}) do
     (Repo.all(film_minutes_query(user_id)) ++ Repo.all(episode_minutes_query(user_id)))
-    |> Enum.reduce(%{}, fn {genre_id, rating, minutes}, totals ->
-      Map.update(totals, genre_id, weighted(minutes, rating), &(&1 + weighted(minutes, rating)))
+    |> Enum.reduce(%{}, fn {genre_id, rating, month, minutes}, totals ->
+      points = weighted(minutes, rating, month)
+      Map.update(totals, genre_id, points, &(&1 + points))
     end)
   end
 
@@ -95,8 +97,17 @@ defmodule AnotherTrackingTool.Tracking.Suggestions do
     user_id
     |> Watched.films()
     |> join(:inner, [media_item: m], g in assoc(m, :tmdb_genres), as: :genre)
-    |> group_by([entry: e, genre: g], [g.id, e.rating])
-    |> select([entry: e, media_item: m, genre: g], {g.id, e.rating, sum(m.runtime)})
+    |> group_by([entry: e, genre: g], [
+      g.id,
+      e.rating,
+      fragment("date_trunc('month', coalesce(?, (?)::date))::date", e.watched_on, e.updated_at)
+    ])
+    |> select([entry: e, media_item: m, genre: g], {
+      g.id,
+      e.rating,
+      fragment("date_trunc('month', coalesce(?, (?)::date))::date", e.watched_on, e.updated_at),
+      sum(m.runtime)
+    })
   end
 
   defp episode_minutes_query(user_id) do
@@ -108,12 +119,23 @@ defmodule AnotherTrackingTool.Tracking.Suggestions do
       on: e.media_item_id == m.id and e.user_id == ^user_id
     )
     |> join(:inner, [media_item: m], g in assoc(m, :tmdb_genres), as: :genre)
-    |> group_by([entry: e, genre: g], [g.id, e.rating])
-    |> select([entry: e, episode: ep, genre: g], {g.id, e.rating, sum(ep.runtime)})
+    |> group_by([watch: w, entry: e, genre: g], [
+      g.id,
+      e.rating,
+      fragment("date_trunc('month', coalesce(?, (?)::date))::date", w.watched_on, w.inserted_at)
+    ])
+    |> select([watch: w, entry: e, episode: ep, genre: g], {
+      g.id,
+      e.rating,
+      fragment("date_trunc('month', coalesce(?, (?)::date))::date", w.watched_on, w.inserted_at),
+      sum(ep.runtime)
+    })
   end
 
-  defp weighted(nil, _rating), do: 0
-  defp weighted(minutes, rating), do: minutes * RatingWeight.for_rating(rating)
+  defp weighted(nil, _rating, _month), do: 0
+
+  defp weighted(minutes, rating, month),
+    do: minutes * RatingWeight.for_rating(rating) * TasteFade.factor(month)
 
   defp candidate_pool(%User{id: user_id}, hits) do
     tracked = tracked_ids(user_id)
