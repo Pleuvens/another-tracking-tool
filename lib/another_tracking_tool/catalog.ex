@@ -171,6 +171,17 @@ defmodule AnotherTrackingTool.Catalog do
     end
   end
 
+  def films_missing_runtime(synced_before, limit) do
+    Repo.all(
+      from m in MediaItem,
+        where:
+          m.kind == :movie and is_nil(m.runtime) and not is_nil(m.details_synced_at) and
+            m.details_synced_at < ^synced_before,
+        order_by: [asc: m.details_synced_at, asc: m.id],
+        limit: ^limit
+    )
+  end
+
   def fetch_and_enrich(source, source_id, kind, fallback_attrs \\ %{}) do
     case get_by_external(source, source_id, kind: kind) do
       %MediaItem{details_synced_at: synced} = media_item when not is_nil(synced) ->
