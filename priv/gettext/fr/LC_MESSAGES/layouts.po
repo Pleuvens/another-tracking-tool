@@ -11,84 +11,88 @@ msgstr ""
 "Language: fr\n"
 "Plural-Forms: nplurals=2; plural=(n>1);\n"
 
-#: lib/another_tracking_tool_web/components/layouts.ex:28
+#: lib/another_tracking_tool_web/components/layouts.ex:32
 #, elixir-autogen, elixir-format
 msgid "Log in"
 msgstr "Connexion"
 
-#: lib/another_tracking_tool_web/components/layouts.ex:127
+#: lib/another_tracking_tool_web/components/layouts.ex:214
 #, elixir-autogen, elixir-format
 msgid "Log out"
 msgstr "Déconnexion"
 
-#: lib/another_tracking_tool_web/components/layouts.ex:25
+#: lib/another_tracking_tool_web/components/layouts.ex:29
 #, elixir-autogen, elixir-format
 msgid "Register"
 msgstr "Inscription"
 
-#: lib/another_tracking_tool_web/components/layouts.ex:90
+#: lib/another_tracking_tool_web/components/layouts.ex:177
 #, elixir-autogen, elixir-format
 msgid "Import"
 msgstr "Importer"
 
-#: lib/another_tracking_tool_web/components/layouts.ex:83
+#: lib/another_tracking_tool_web/components/layouts.ex:170
 #, elixir-autogen, elixir-format
 msgid "Profile"
 msgstr "Profil"
 
-#: lib/another_tracking_tool_web/components/layouts.ex:65
+#: lib/another_tracking_tool_web/components/layouts.ex:152
 #, elixir-autogen, elixir-format
 msgid "Discover"
 msgstr "Découvrir"
 
-#: lib/another_tracking_tool_web/components/layouts.ex:101
+#: lib/another_tracking_tool_web/components/layouts.ex:188
 #, elixir-autogen, elixir-format
 msgid "Invites"
 msgstr "Invitations"
 
-#: lib/another_tracking_tool_web/components/layouts.ex:108
+#: lib/another_tracking_tool_web/components/layouts.ex:195
 #, elixir-autogen, elixir-format
 msgid "Integrations"
 msgstr "Intégrations"
 
-#: lib/another_tracking_tool_web/components/layouts.ex:58
+#: lib/another_tracking_tool_web/components/layouts.ex:145
 #, elixir-autogen, elixir-format
 msgid "Activity"
 msgstr "Activité"
 
-#: lib/another_tracking_tool_web/components/layouts.ex:94
+#: lib/another_tracking_tool_web/components/layouts.ex:181
 #, elixir-autogen, elixir-format
 msgid "Admin"
 msgstr "Admin"
 
-#: lib/another_tracking_tool_web/components/layouts.ex:73
-#, elixir-autogen, elixir-format
-msgid "My list"
-msgstr "Ma liste"
-
-#: lib/another_tracking_tool_web/components/layouts.ex:21
-#: lib/another_tracking_tool_web/components/layouts.ex:53
+#: lib/another_tracking_tool_web/components/layouts.ex:232
 #, elixir-autogen, elixir-format
 msgid "Track"
 msgstr "Track"
 
-#: lib/another_tracking_tool_web/components/layouts.ex:56
+#: lib/another_tracking_tool_web/components/layouts.ex:143
 #, elixir-autogen, elixir-format
 msgid "Watch"
 msgstr "À voir"
 
-#: lib/another_tracking_tool_web/components/layouts.ex:77
+#: lib/another_tracking_tool_web/components/layouts.ex:164
 #, elixir-autogen, elixir-format
 msgid "You"
 msgstr "Vous"
 
-#: lib/another_tracking_tool_web/components/layouts.ex:139
-#: lib/another_tracking_tool_web/components/layouts.ex:176
+#: lib/another_tracking_tool_web/components/layouts.ex:57
+#: lib/another_tracking_tool_web/components/layouts.ex:94
 #, elixir-autogen, elixir-format
 msgid "Search films and series"
 msgstr "Chercher films et séries"
 
-#: lib/another_tracking_tool_web/components/layouts.ex:178
+#: lib/another_tracking_tool_web/components/layouts.ex:96
 #, elixir-autogen, elixir-format
 msgid "⌘K"
 msgstr "⌘K"
+
+#: lib/another_tracking_tool_web/components/layouts.ex:160
+#, elixir-autogen, elixir-format
+msgid "Lists"
+msgstr "Listes"
+
+#: lib/another_tracking_tool_web/components/layouts.ex:109
+#, elixir-autogen, elixir-format
+msgid "Open menu"
+msgstr ""

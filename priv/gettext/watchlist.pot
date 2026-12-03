@@ -11,52 +11,32 @@
 msgid ""
 msgstr ""
 
-#: lib/another_tracking_tool_web/live/watchlist_live.ex:46
-#, elixir-autogen, elixir-format
-msgid "My list"
-msgstr ""
-
-#: lib/another_tracking_tool_web/components/list_components.ex:74
+#: lib/another_tracking_tool_web/components/list_components.ex:93
 #, elixir-autogen, elixir-format
 msgid "%{watched} of %{total} episodes"
 msgstr ""
 
-#: lib/another_tracking_tool_web/components/list_components.ex:97
-#, elixir-autogen, elixir-format
-msgid "All"
-msgstr ""
-
-#: lib/another_tracking_tool_web/live/watchlist_live.ex:68
+#: lib/another_tracking_tool_web/live/lists_live/status.ex:74
 #, elixir-autogen, elixir-format
 msgid "Nothing with that status"
 msgstr ""
 
-#: lib/another_tracking_tool_web/live/watchlist_live.ex:52
+#: lib/another_tracking_tool_web/live/lists_live/status.ex:58
 #, elixir-autogen, elixir-format
 msgid "Add a film or a series from Discover, or bring over what you already track elsewhere."
 msgstr ""
 
-#: lib/another_tracking_tool_web/live/watchlist_live.ex:61
+#: lib/another_tracking_tool_web/live/lists_live/status.ex:67
 #, elixir-autogen, elixir-format
 msgid "Import a CSV"
 msgstr ""
 
-#: lib/another_tracking_tool_web/live/watchlist_live.ex:70
-#, elixir-autogen, elixir-format
-msgid "Pick another filter, or add something new from Discover."
-msgstr ""
-
-#: lib/another_tracking_tool_web/live/watchlist_live.ex:58
+#: lib/another_tracking_tool_web/live/lists_live/status.ex:64
 #, elixir-autogen, elixir-format
 msgid "Search"
 msgstr ""
 
-#: lib/another_tracking_tool_web/live/watchlist_live.ex:73
-#, elixir-autogen, elixir-format
-msgid "Show everything"
-msgstr ""
-
-#: lib/another_tracking_tool_web/live/watchlist_live.ex:51
+#: lib/another_tracking_tool_web/live/lists_live/status.ex:57
 #, elixir-autogen, elixir-format
 msgid "Your list is empty"
 msgstr ""

@@ -1,19 +1,23 @@
-defmodule AnotherTrackingToolWeb.WatchlistLive do
+defmodule AnotherTrackingToolWeb.ListsLive.Status do
   use AnotherTrackingToolWeb, :live_view
 
-  alias AnotherTrackingTool.Tracking
-  alias AnotherTrackingTool.WatchStatuses
+  alias AnotherTrackingTool.{ListSorts, Tracking, WatchStatuses}
   alias AnotherTrackingToolWeb.ListComponents
 
   @impl true
   def mount(_params, _session, socket) do
     if connected?(socket), do: Tracking.subscribe_activity()
-    {:ok, socket |> assign(:status, :all) |> load()}
+    {:ok, assign(socket, :sort, ListSorts.default())}
   end
 
   @impl true
-  def handle_event("set_status_filter", %{"status" => status}, socket) do
+  def handle_params(%{"status" => status}, _uri, socket) do
     {:noreply, socket |> assign(:status, filter_from(status)) |> load()}
+  end
+
+  @impl true
+  def handle_event("set_sort", %{"sort" => sort}, socket) do
+    {:noreply, socket |> assign(:sort, ListSorts.from_string(sort)) |> load()}
   end
 
   @impl true
@@ -23,12 +27,11 @@ defmodule AnotherTrackingToolWeb.WatchlistLive do
 
   defp load(socket) do
     user = me(socket)
-    entries = Tracking.my_list(user, socket.assigns.status)
+    entries = Tracking.my_list(user, socket.assigns.status, socket.assigns.sort)
     show_ids = Enum.map(entries, & &1.media_item_id)
 
     socket
     |> assign(:entries, entries)
-    |> assign(:counts, Tracking.status_counts(user))
     |> assign(:progress, Tracking.progress_for(user.id, show_ids))
     |> assign(:seasons, Tracking.current_seasons(user.id, show_ids))
   end
@@ -42,10 +45,13 @@ defmodule AnotherTrackingToolWeb.WatchlistLive do
   @impl true
   def render(assigns) do
     ~H"""
-    <Layouts.app flash={@flash} current_scope={@current_scope} active={:watchlist}>
-      <Layouts.page_header>{dgettext("watchlist", "My list")}</Layouts.page_header>
+    <Layouts.app flash={@flash} current_scope={@current_scope} active={:lists}>
+      <ListComponents.back_link navigate={~p"/lists"}>
+        {dgettext("lists", "Lists")}
+      </ListComponents.back_link>
+      <Layouts.page_header>{ListComponents.status_title(@status)}</Layouts.page_header>
 
-      <ListComponents.status_filters status={@status} counts={@counts} />
+      <ListComponents.sort_chips :if={@entries != []} sort={@sort} />
 
       <div :if={@entries == []} class="mt-6">
         <.empty_state :if={@status == :all} title={dgettext("watchlist", "Your list is empty")}>
@@ -67,10 +73,10 @@ defmodule AnotherTrackingToolWeb.WatchlistLive do
           :if={@status != :all}
           title={dgettext("watchlist", "Nothing with that status")}
         >
-          {dgettext("watchlist", "Pick another filter, or add something new from Discover.")}
+          {dgettext("lists", "Set this status from a title page, or find something new in Discover.")}
           <:action>
-            <.button variant="primary" phx-click="set_status_filter" phx-value-status="all">
-              {dgettext("watchlist", "Show everything")}
+            <.button id="back-to-lists" variant="primary" navigate={~p"/lists"}>
+              {dgettext("lists", "Back to lists")}
             </.button>
           </:action>
         </.empty_state>

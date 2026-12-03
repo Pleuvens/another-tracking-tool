@@ -186,6 +186,25 @@ defmodule AnotherTrackingTool.TrackingTest do
     end
   end
 
+  describe "my_list sorting" do
+    test "sorts by title or by my rating", ctx do
+      %{user: user} = ctx
+      beta = media_item_fixture(%{title_fr: "beta"})
+      alpha = media_item_fixture(%{title_fr: "Alpha"})
+      gamma = media_item_fixture(%{title_fr: "Gamma"})
+      {:ok, _} = Tracking.rate(user, beta, 5)
+      {:ok, _} = Tracking.rate(user, gamma, 2)
+      {:ok, _} = Tracking.set_status(user, alpha, :completed)
+
+      titles = fn sort ->
+        Enum.map(Tracking.my_list(user, :all, sort), & &1.media_item.title_fr)
+      end
+
+      assert titles.(:title) == ["Alpha", "beta", "Gamma"]
+      assert titles.(:rating) == ["beta", "Gamma", "Alpha"]
+    end
+  end
+
   describe "status_counts" do
     test "counts each status and the whole list", ctx do
       %{user: user, movie: movie} = ctx
@@ -224,6 +243,40 @@ defmodule AnotherTrackingTool.TrackingTest do
                planned: 0,
                not_interested: 0
              }
+    end
+  end
+
+  describe "status_posters" do
+    test "gives up to n posters per status, only mine", ctx do
+      %{user: user} = ctx
+
+      for n <- 1..4 do
+        movie = media_item_fixture(%{poster_path: "/planned#{n}.jpg"})
+        {:ok, _} = Tracking.set_status(user, movie, :planned)
+      end
+
+      done = media_item_fixture(%{poster_path: "/done.jpg"})
+      {:ok, _} = Tracking.set_status(user, done, :completed)
+      theirs = media_item_fixture(%{poster_path: "/theirs.jpg"})
+      {:ok, _} = Tracking.set_status(user_fixture(), theirs, :watching)
+
+      posters = Tracking.status_posters(user, 3)
+
+      assert length(posters.planned) == 3
+      assert posters.completed == ["/done.jpg"]
+      refute Map.has_key?(posters, :watching)
+    end
+  end
+
+  describe "recent_posters" do
+    test "gives my newest posters, leaving not-for-me out", ctx do
+      %{user: user} = ctx
+      kept = media_item_fixture(%{poster_path: "/kept.jpg"})
+      declined = media_item_fixture(%{poster_path: "/declined.jpg"})
+      {:ok, _} = Tracking.set_status(user, kept, :planned)
+      {:ok, _} = Tracking.set_status(user, declined, :not_interested)
+
+      assert Tracking.recent_posters(user, 3) == ["/kept.jpg"]
     end
   end
 

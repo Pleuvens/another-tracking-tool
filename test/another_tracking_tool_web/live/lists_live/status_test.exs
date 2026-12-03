@@ -1,4 +1,4 @@
-defmodule AnotherTrackingToolWeb.WatchlistLiveTest do
+defmodule AnotherTrackingToolWeb.ListsLive.StatusTest do
   use AnotherTrackingToolWeb.ConnCase, async: true
 
   import Phoenix.LiveViewTest
@@ -18,7 +18,7 @@ defmodule AnotherTrackingToolWeb.WatchlistLiveTest do
     {:ok, _} = Tracking.set_status(user, planned, :planned)
     {:ok, _} = Tracking.set_status(user, watched, :completed)
 
-    {:ok, _lv, html} = live(conn, ~p"/watchlist")
+    {:ok, _lv, html} = live(conn, ~p"/lists/status/all")
 
     assert html =~ "Planned Movie"
     assert html =~ "Watched Movie"
@@ -29,25 +29,22 @@ defmodule AnotherTrackingToolWeb.WatchlistLiveTest do
     theirs = media_item_fixture(%{kind: :movie, title_fr: "Theirs"})
     {:ok, _} = Tracking.set_status(other, theirs, :planned)
 
-    {:ok, _lv, html} = live(conn, ~p"/watchlist")
+    {:ok, _lv, html} = live(conn, ~p"/lists/status/all")
 
     refute html =~ "Theirs"
   end
 
-  test "filters by status, with counts on the chips", %{conn: conn, user: user} do
+  test "shows only the chosen status, without status pills", %{conn: conn, user: user} do
     planned = media_item_fixture(%{kind: :movie, title_fr: "Planned Movie"})
     watched = media_item_fixture(%{kind: :movie, title_fr: "Watched Movie"})
     {:ok, _} = Tracking.set_status(user, planned, :planned)
     {:ok, _} = Tracking.set_status(user, watched, :completed)
 
-    {:ok, lv, html} = live(conn, ~p"/watchlist")
-    assert html =~ "All · 2"
-    assert html =~ "Planned · 1"
-
-    html = lv |> element("button", "Planned · 1") |> render_click()
+    {:ok, _lv, html} = live(conn, ~p"/lists/status/planned")
 
     assert html =~ "Planned Movie"
     refute html =~ "Watched Movie"
+    refute html =~ "Planned · 1"
   end
 
   test "a series tile carries its progress and season", %{conn: conn, user: user} do
@@ -58,7 +55,7 @@ defmodule AnotherTrackingToolWeb.WatchlistLiveTest do
 
     :ok = Tracking.mark_episode(user, watched)
 
-    {:ok, _lv, html} = live(conn, ~p"/watchlist")
+    {:ok, _lv, html} = live(conn, ~p"/lists/status/all")
 
     assert html =~ "Severance"
     assert html =~ "1 of 2 episodes"
@@ -69,51 +66,41 @@ defmodule AnotherTrackingToolWeb.WatchlistLiveTest do
     movie = media_item_fixture(%{kind: :movie, title_fr: "Dune"})
     {:ok, _} = Tracking.rate(user, movie, 4)
 
-    {:ok, _lv, html} = live(conn, ~p"/watchlist")
+    {:ok, _lv, html} = live(conn, ~p"/lists/status/all")
 
     assert html =~ "★"
   end
 
-  test "an unrated film tile falls back to its status", %{conn: conn, user: user} do
+  test "an unrated film tile shows no stars", %{conn: conn, user: user} do
     movie = media_item_fixture(%{kind: :movie, title_fr: "Dune"})
     {:ok, _} = Tracking.set_status(user, movie, :planned)
 
-    {:ok, _lv, html} = live(conn, ~p"/watchlist")
+    {:ok, _lv, html} = live(conn, ~p"/lists/status/all")
 
-    assert html =~ "Planned"
+    assert html =~ "Dune"
+    refute html =~ "★"
   end
 
-  test "an empty filter says so", %{conn: conn, user: user} do
-    movie = media_item_fixture(%{kind: :movie})
-    {:ok, _} = Tracking.set_status(user, movie, :planned)
-
-    {:ok, lv, _html} = live(conn, ~p"/watchlist")
-    html = lv |> element("button", "Dropped · 0") |> render_click()
+  test "an empty status leads back to the hub", %{conn: conn} do
+    {:ok, lv, html} = live(conn, ~p"/lists/status/dropped")
 
     assert html =~ "Nothing with that status"
-    assert html =~ "Show everything"
-
-    html = lv |> element("button", "Show everything") |> render_click()
-
-    assert html =~ "Dropped · 0"
-    refute html =~ "Nothing with that status"
+    assert has_element?(lv, ~s(#back-to-lists[href="/lists"]))
   end
 
-  test "a declined title waits behind its own chip", %{conn: conn, user: user} do
+  test "a declined title shows only under its own status", %{conn: conn, user: user} do
     declined = media_item_fixture(%{kind: :movie, title_fr: "Declined Movie"})
     {:ok, _} = Tracking.set_status(user, declined, :not_interested)
 
-    {:ok, lv, html} = live(conn, ~p"/watchlist")
+    {:ok, _lv, html} = live(conn, ~p"/lists/status/all")
     refute html =~ "Declined Movie"
-    assert html =~ "Not for me · 1"
 
-    html = lv |> element("button", "Not for me · 1") |> render_click()
-
+    {:ok, _lv, html} = live(conn, ~p"/lists/status/not_interested")
     assert html =~ "Declined Movie"
   end
 
   test "an empty list points at the two ways to fill it", %{conn: conn} do
-    {:ok, _lv, html} = live(conn, ~p"/watchlist")
+    {:ok, _lv, html} = live(conn, ~p"/lists/status/all")
 
     assert html =~ "Your list is empty"
     assert html =~ "Search"
@@ -123,7 +110,7 @@ defmodule AnotherTrackingToolWeb.WatchlistLiveTest do
   end
 
   test "reloads when my planned set changes, ignores other users", %{conn: conn, user: user} do
-    {:ok, lv, _html} = live(conn, ~p"/watchlist")
+    {:ok, lv, _html} = live(conn, ~p"/lists/status/all")
 
     # another user's activity is ignored
     other = AccountsFixtures.user_fixture()
@@ -148,10 +135,20 @@ defmodule AnotherTrackingToolWeb.WatchlistLiveTest do
     season = season_fixture(show)
     episode = episode_fixture(show, season)
 
-    {:ok, lv, _html} = live(conn, ~p"/watchlist")
+    {:ok, lv, _html} = live(conn, ~p"/lists/status/all")
 
     Tracking.mark_episode(user, episode)
 
-    assert render(lv) =~ "My list"
+    assert render(lv) =~ "Everything you track"
+  end
+
+  test "sorts by title", %{conn: conn, user: user} do
+    {:ok, _} = Tracking.set_status(user, media_item_fixture(%{title_fr: "Alpha"}), :planned)
+    {:ok, _} = Tracking.set_status(user, media_item_fixture(%{title_fr: "Beta"}), :planned)
+
+    {:ok, lv, _html} = live(conn, ~p"/lists/status/planned")
+    html = lv |> element("#sort-chips button", "Title") |> render_click()
+
+    assert html =~ ~r/Alpha.*Beta/s
   end
 end

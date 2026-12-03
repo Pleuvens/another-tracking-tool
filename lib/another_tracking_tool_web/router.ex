@@ -69,10 +69,15 @@ defmodule AnotherTrackingToolWeb.Router do
       live "/users/settings", UserLive.Settings, :edit
       live "/users/settings/confirm-email/:token", UserLive.Settings, :confirm_email
       live "/feed", FeedLive, :index
-      live "/watchlist", WatchlistLive, :index
+      live "/lists", ListsLive.Index, :index
+      live "/lists/new", ListsLive.Index, :new
+      live "/lists/status/:status", ListsLive.Status, :index
+      live "/lists/:id", ListsLive.Show, :show
+      live "/lists/:id/edit", ListsLive.Show, :edit
       live "/import", ImportLive, :index
       live "/search", SearchLive, :index
       live "/media/:id", MediaLive.Show, :show
+      live "/media/:id/lists/new", MediaLive.Show, :new_list
     end
 
     live_session :require_admin,
@@ -85,6 +90,7 @@ defmodule AnotherTrackingToolWeb.Router do
       live "/integrations", IntegrationsLive, :index
     end
 
+    get "/watchlist", PageController, :watchlist_moved
     post "/users/update-password", UserSessionController, :update_password
   end
 

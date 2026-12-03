@@ -3,8 +3,9 @@ defmodule AnotherTrackingToolWeb.MediaLive.Show do
 
   alias AnotherTrackingTool.Catalog
   alias AnotherTrackingTool.Catalog.MediaItem
-  alias AnotherTrackingTool.{Repo, Tracking, WatchStatuses}
-  alias AnotherTrackingToolWeb.MediaComponents
+  alias AnotherTrackingTool.{Lists, Repo, Tracking, WatchStatuses}
+  alias AnotherTrackingTool.Lists.MediaList
+  alias AnotherTrackingToolWeb.{ListHubComponents, ListPickerComponents, MediaComponents}
 
   @impl true
   def mount(%{"id" => id}, _session, socket) do
@@ -25,7 +26,8 @@ defmodule AnotherTrackingToolWeb.MediaLive.Show do
          |> assign(:comment_form, to_form(%{"body" => ""}, as: :comment))
          |> assign(:editing_date, false)
          |> load_tracking()
-         |> load_episodes()}
+         |> load_episodes()
+         |> load_memberships()}
 
       {:error, :not_found} ->
         {:ok,
@@ -36,6 +38,44 @@ defmodule AnotherTrackingToolWeb.MediaLive.Show do
   end
 
   @impl true
+  def handle_params(_params, _uri, socket) do
+    {:noreply, assign_list_form(socket, socket.assigns.live_action)}
+  end
+
+  defp assign_list_form(socket, :new_list),
+    do: assign(socket, :list_form, to_form(Lists.change_list(%MediaList{})))
+
+  defp assign_list_form(socket, :show), do: assign(socket, :list_form, nil)
+
+  @impl true
+  def handle_event("toggle_list", %{"id" => list_id}, socket) do
+    with {:ok, list} <- Lists.fetch_list(me(socket), list_id) do
+      toggle_membership(list, socket.assigns.media_item, holds_title?(socket, list))
+    end
+
+    {:noreply, load_memberships(socket)}
+  end
+
+  def handle_event("validate", %{"media_list" => params}, socket) do
+    changeset = %MediaList{} |> Lists.change_list(params) |> Map.put(:action, :validate)
+    {:noreply, assign(socket, :list_form, to_form(changeset))}
+  end
+
+  def handle_event("save", %{"media_list" => params}, socket) do
+    media_item = socket.assigns.media_item
+
+    with {:ok, list} <- Lists.create_list(me(socket), params),
+         {:ok, _item} <- Lists.add_title(list, media_item) do
+      {:noreply,
+       socket
+       |> put_flash(:info, dgettext("lists", "Saved to %{name}.", name: list.name))
+       |> load_memberships()
+       |> push_patch(to: ~p"/media/#{media_item}")}
+    else
+      {:error, changeset} -> {:noreply, assign(socket, :list_form, to_form(changeset))}
+    end
+  end
+
   def handle_event("set_status", %{"status" => status}, socket) do
     case WatchStatuses.from_string(status) do
       nil ->
@@ -144,6 +184,16 @@ defmodule AnotherTrackingToolWeb.MediaLive.Show do
     |> assign(:comments, Tracking.list_comments(media_item))
   end
 
+  defp load_memberships(socket) do
+    assign(socket, :memberships, Lists.list_memberships(me(socket), socket.assigns.media_item))
+  end
+
+  defp holds_title?(socket, list),
+    do: Enum.any?(socket.assigns.memberships, &(&1.list.id == list.id and &1.holds_title?))
+
+  defp toggle_membership(list, media_item, true), do: Lists.remove_title(list, media_item)
+  defp toggle_membership(list, media_item, false), do: Lists.add_title(list, media_item)
+
   defp load_episodes(%{assigns: %{media_item: %{kind: :tv} = media_item}} = socket) do
     socket
     |> assign(:seasons, Catalog.seasons_with_episodes(media_item))
@@ -199,6 +249,10 @@ defmodule AnotherTrackingToolWeb.MediaLive.Show do
             <div class="space-y-5">
               <MediaComponents.title_block media_item={@media_item} />
               <MediaComponents.tracking_panel my_entry={@my_entry} editing_date={@editing_date} />
+              <ListPickerComponents.list_picker
+                memberships={@memberships}
+                new_list_path={~p"/media/#{@media_item}/lists/new"}
+              />
             </div>
           </div>
 
@@ -216,6 +270,15 @@ defmodule AnotherTrackingToolWeb.MediaLive.Show do
           <MediaComponents.comments_panel comments={@comments} comment_form={@comment_form} />
         </aside>
       </div>
+
+      <ListHubComponents.list_form_dialog
+        :if={@list_form}
+        id="new-list-form"
+        form={@list_form}
+        title={dgettext("lists", "New list")}
+        submit_label={dgettext("lists", "Create list")}
+        cancel={~p"/media/#{@media_item}"}
+      />
     </Layouts.app>
     """
   end
