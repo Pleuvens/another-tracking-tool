@@ -4,6 +4,7 @@ defmodule AnotherTrackingTool.Tracking.SuggestionsTest do
   import AnotherTrackingTool.AccountsFixtures
   import AnotherTrackingTool.CatalogFixtures
 
+  alias AnotherTrackingTool.Catalog.TitleRecommendation
   alias AnotherTrackingTool.Tracking
 
   setup do
@@ -76,6 +77,60 @@ defmodule AnotherTrackingTool.Tracking.SuggestionsTest do
 
     assert [first | _] = Tracking.suggestions(user)
     assert first.media_item.title_fr == "Comedy pick"
+  end
+
+  describe "because you loved" do
+    defp recommend(source, recommended, rank) do
+      Repo.insert!(%TitleRecommendation{
+        source_id: source.id,
+        recommended_id: recommended.id,
+        rank: rank
+      })
+    end
+
+    test "a pick from a loved title leads, and says so", %{user: user} do
+      drama = genre_fixture(%{name_fr: "Drame"})
+      loved = film("Loved", [drama], %{runtime: 300})
+      {:ok, _} = Tracking.upsert_entry(user, loved, %{status: :completed, rating: 5})
+
+      _drama_pick = film("Drama pick", [drama])
+      recommended = film("Recommended", [genre_fixture()])
+      recommend(loved, recommended, 1)
+
+      assert [%{media_item: first, reason: {:because_you_loved, seed}} | _] =
+               Tracking.suggestions(user)
+
+      assert first.id == recommended.id
+      assert seed.id == loved.id
+    end
+
+    test "a pick several loved titles share beats a pick from one", %{user: user} do
+      first_seed = film("First", [])
+      second_seed = film("Second", [])
+
+      for seed <- [first_seed, second_seed],
+          do: {:ok, _} = Tracking.upsert_entry(user, seed, %{status: :completed, rating: 4})
+
+      shared = film("Shared", [])
+      single = film("Single", [])
+      recommend(first_seed, shared, 5)
+      recommend(second_seed, shared, 5)
+      recommend(first_seed, single, 1)
+
+      titles = user |> Tracking.suggestions() |> Enum.map(& &1.media_item.title_fr)
+
+      assert Enum.take(titles, 2) == ["Shared", "Single"]
+    end
+
+    test "a pick you already track stays out", %{user: user} do
+      loved = film("Loved", [])
+      {:ok, _} = Tracking.upsert_entry(user, loved, %{status: :completed, rating: 5})
+      seen = film("Seen", [])
+      {:ok, _} = Tracking.set_status(user, seen, :planned)
+      recommend(loved, seen, 1)
+
+      refute Enum.any?(Tracking.suggestions(user), &(&1.media_item.id == seen.id))
+    end
   end
 
   test "leaves out anything you already track", %{user: user} do

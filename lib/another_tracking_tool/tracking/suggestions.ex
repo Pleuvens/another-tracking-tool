@@ -4,7 +4,14 @@ defmodule AnotherTrackingTool.Tracking.Suggestions do
   alias AnotherTrackingTool.Accounts.User
   alias AnotherTrackingTool.Catalog.MediaItem
   alias AnotherTrackingTool.Repo
-  alias AnotherTrackingTool.Tracking.{RatingWeight, WatchEntry, Watched}
+
+  alias AnotherTrackingTool.Tracking.{
+    RatingWeight,
+    RecommendationHits,
+    Seeds,
+    WatchEntry,
+    Watched
+  }
 
   @pool 200
   @top_genre_points 8
@@ -13,23 +20,26 @@ defmodule AnotherTrackingTool.Tracking.Suggestions do
 
   def suggestions(%User{} = user, limit \\ 10) do
     ranks = genre_ranks(user)
-    candidates = candidate_pool(user)
+    hits = user |> Seeds.loved() |> RecommendationHits.from_seeds()
+    candidates = candidate_pool(user, hits)
     fans = circle_fans(user, Enum.map(candidates, & &1.id))
 
     candidates
-    |> Enum.map(&weigh(&1, ranks, Map.get(fans, &1.id, [])))
+    |> Enum.map(&weigh(&1, ranks, Map.get(fans, &1.id, []), Map.get(hits, &1.id, [])))
     |> Enum.sort_by(&{-&1.score, MediaItem.display_title(&1.media_item)})
     |> Enum.take(limit)
     |> Enum.map(&Map.take(&1, [:media_item, :reason]))
   end
 
-  defp weigh(media_item, ranks, fans) do
+  defp weigh(media_item, ranks, fans, hits) do
     matched = matched_genres(media_item, ranks)
+    taste_points = genre_points(matched, ranks) + fan_points(fans)
+    hit_points = RecommendationHits.points(hits)
 
     %{
       media_item: media_item,
-      score: genre_points(matched, ranks) + fan_points(fans),
-      reason: reason(matched, ranks, fans)
+      score: hit_points + taste_points,
+      reason: reason(matched, ranks, fans, hits, hit_points >= taste_points)
     }
   end
 
@@ -46,6 +56,11 @@ defmodule AnotherTrackingTool.Tracking.Suggestions do
   end
 
   defp fan_points(fans), do: Enum.reduce(fans, 0, &(&2 + &1.rating))
+
+  defp reason(_matched, _ranks, _fans, [_ | _] = hits, true),
+    do: {:because_you_loved, RecommendationHits.strongest_seed(hits)}
+
+  defp reason(matched, ranks, fans, _hits, _hits_lead), do: reason(matched, ranks, fans)
 
   defp reason([genre | _], ranks, fans) do
     case Map.fetch!(ranks, genre.id) do
@@ -100,7 +115,25 @@ defmodule AnotherTrackingTool.Tracking.Suggestions do
   defp weighted(nil, _rating), do: 0
   defp weighted(minutes, rating), do: minutes * RatingWeight.for_rating(rating)
 
-  defp candidate_pool(%User{id: user_id}) do
+  defp candidate_pool(%User{id: user_id}, hits) do
+    tracked = tracked_ids(user_id)
+
+    recommended =
+      hits
+      |> Map.values()
+      |> Enum.map(&hd(&1).media_item)
+      |> Enum.reject(&MapSet.member?(tracked, &1.id))
+
+    Enum.uniq_by(recommended ++ popular_untracked(user_id), & &1.id)
+  end
+
+  defp tracked_ids(user_id) do
+    from(e in WatchEntry, where: e.user_id == ^user_id, select: e.media_item_id)
+    |> Repo.all()
+    |> MapSet.new()
+  end
+
+  defp popular_untracked(user_id) do
     from(m in MediaItem,
       left_join: e in WatchEntry,
       on: e.media_item_id == m.id and e.user_id == ^user_id,
