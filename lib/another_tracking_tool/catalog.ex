@@ -159,14 +159,17 @@ defmodule AnotherTrackingTool.Catalog do
     |> Map.new(&{&1.tmdb_id, &1})
   end
 
-  def ensure_details(%MediaItem{details_synced_at: nil} = media_item) do
+  def ensure_details(%MediaItem{details_synced_at: nil} = media_item),
+    do: refresh_details(media_item)
+
+  def ensure_details(%MediaItem{} = media_item), do: {:ok, media_item}
+
+  def refresh_details(%MediaItem{} = media_item) do
     with {:ok, _job} <-
            %{media_item_id: media_item.id} |> EnrichMediaItemWorker.new() |> Oban.insert() do
       {:ok, media_item}
     end
   end
-
-  def ensure_details(%MediaItem{} = media_item), do: {:ok, media_item}
 
   def fetch_and_enrich(source, source_id, kind, fallback_attrs \\ %{}) do
     case get_by_external(source, source_id, kind: kind) do
