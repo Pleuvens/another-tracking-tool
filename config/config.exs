@@ -30,6 +30,7 @@ config :another_tracking_tool, Oban,
     {Oban.Plugins.Cron,
      crontab: [
        {"0 3 * * *", AnotherTrackingTool.Providers.Tmdb.SyncGenresWorker},
+       {"30 4 * * *", AnotherTrackingTool.Tracking.RequestRecommendationsWorker},
        {"0 * * * *", AnotherTrackingTool.Providers.Tmdb.SeedWorker, args: %{source: "trending"}}
      ]}
   ]

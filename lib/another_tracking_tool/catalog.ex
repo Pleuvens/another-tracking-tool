@@ -2,11 +2,13 @@ defmodule AnotherTrackingTool.Catalog do
   import Ecto.Query
 
   alias AnotherTrackingTool.Catalog.{Episode, MediaItem, Season}
-  alias AnotherTrackingTool.Catalog.EnrichMediaItemWorker
+  alias AnotherTrackingTool.Catalog.{EnrichMediaItemWorker, Recommendations}
+  alias AnotherTrackingTool.Catalog.SyncRecommendationsWorker
   alias AnotherTrackingTool.Providers
   alias AnotherTrackingTool.Repo
 
   @cinema_kinds AnotherTrackingTool.MediaEnums.cinema_kinds()
+  @recommendations_max_age_days 30
 
   @id_columns %{
     tmdb: :tmdb_id,
@@ -167,6 +169,16 @@ defmodule AnotherTrackingTool.Catalog do
   end
 
   def ensure_details(%MediaItem{} = media_item), do: {:ok, media_item}
+
+  def queue_recommendation_syncs(media_item_ids) do
+    stale_before = DateTime.add(DateTime.utc_now(), -@recommendations_max_age_days, :day)
+
+    media_item_ids
+    |> Recommendations.needing_sync(stale_before)
+    |> Enum.each(&(%{media_item_id: &1.id} |> SyncRecommendationsWorker.new() |> Oban.insert()))
+  end
+
+  defdelegate recommended_by(source_ids), to: Recommendations
 
   def fetch_and_enrich(source, source_id, kind, fallback_attrs \\ %{}) do
     case get_by_external(source, source_id, kind: kind) do
