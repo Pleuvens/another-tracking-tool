@@ -20,10 +20,6 @@ defmodule AnotherTrackingToolWeb.ListsLive.Status do
     {:noreply, socket |> assign(:sort, ListSorts.from_string(sort)) |> load()}
   end
 
-  def handle_event("set_status_filter", %{"status" => status}, socket) do
-    {:noreply, push_patch(socket, to: ~p"/lists/status/#{status}")}
-  end
-
   @impl true
   def handle_info({:activity, %{user_id: user_id}}, socket) do
     if user_id == me(socket).id, do: {:noreply, load(socket)}, else: {:noreply, socket}
@@ -36,7 +32,6 @@ defmodule AnotherTrackingToolWeb.ListsLive.Status do
 
     socket
     |> assign(:entries, entries)
-    |> assign(:counts, Tracking.status_counts(user))
     |> assign(:progress, Tracking.progress_for(user.id, show_ids))
     |> assign(:seasons, Tracking.current_seasons(user.id, show_ids))
   end
@@ -56,7 +51,6 @@ defmodule AnotherTrackingToolWeb.ListsLive.Status do
       </ListComponents.back_link>
       <Layouts.page_header>{ListComponents.status_title(@status)}</Layouts.page_header>
 
-      <ListComponents.status_filters status={@status} counts={@counts} />
       <ListComponents.sort_chips :if={@entries != []} sort={@sort} />
 
       <div :if={@entries == []} class="mt-6">
@@ -79,10 +73,10 @@ defmodule AnotherTrackingToolWeb.ListsLive.Status do
           :if={@status != :all}
           title={dgettext("watchlist", "Nothing with that status")}
         >
-          {dgettext("watchlist", "Pick another filter, or add something new from Discover.")}
+          {dgettext("lists", "Set this status from a title page, or find something new in Discover.")}
           <:action>
-            <.button variant="primary" phx-click="set_status_filter" phx-value-status="all">
-              {dgettext("watchlist", "Show everything")}
+            <.button id="back-to-lists" variant="primary" navigate={~p"/lists"}>
+              {dgettext("lists", "Back to lists")}
             </.button>
           </:action>
         </.empty_state>

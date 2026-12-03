@@ -2,26 +2,8 @@ defmodule AnotherTrackingToolWeb.ListComponents do
   use AnotherTrackingToolWeb, :html
 
   alias AnotherTrackingTool.Catalog.MediaItem
-  alias AnotherTrackingTool.{ListSorts, WatchStatuses}
+  alias AnotherTrackingTool.ListSorts
   alias AnotherTrackingToolWeb.Format
-
-  attr :status, :atom, required: true
-  attr :counts, :map, required: true
-
-  def status_filters(assigns) do
-    ~H"""
-    <div class="mt-4 flex flex-wrap gap-1.5">
-      <.filter_chip
-        :for={status <- [:all | WatchStatuses.all()]}
-        active={@status == status}
-        phx-click="set_status_filter"
-        phx-value-status={status}
-      >
-        {filter_label(status)} · {Map.fetch!(@counts, status)}
-      </.filter_chip>
-    </div>
-    """
-  end
 
   attr :entries, :list, required: true
   attr :progress, :map, required: true
@@ -116,9 +98,6 @@ defmodule AnotherTrackingToolWeb.ListComponents do
     </span>
     """
   end
-
-  defp filter_label(:all), do: dgettext("watchlist", "All")
-  defp filter_label(status), do: watch_status_label(status)
 
   attr :sort, :atom, required: true
 

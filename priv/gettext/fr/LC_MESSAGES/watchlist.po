@@ -11,47 +11,32 @@ msgstr ""
 "Language: fr\n"
 "Plural-Forms: nplurals=2; plural=(n>1);\n"
 
-#: lib/another_tracking_tool_web/components/list_components.ex:111
+#: lib/another_tracking_tool_web/components/list_components.ex:93
 #, elixir-autogen, elixir-format
 msgid "%{watched} of %{total} episodes"
 msgstr "%{watched} sur %{total} épisodes"
 
-#: lib/another_tracking_tool_web/components/list_components.ex:120
-#, elixir-autogen, elixir-format
-msgid "All"
-msgstr "Tout"
-
-#: lib/another_tracking_tool_web/live/lists_live/status.ex:80
+#: lib/another_tracking_tool_web/live/lists_live/status.ex:74
 #, elixir-autogen, elixir-format
 msgid "Nothing with that status"
 msgstr "Rien avec ce statut"
 
-#: lib/another_tracking_tool_web/live/lists_live/status.ex:64
+#: lib/another_tracking_tool_web/live/lists_live/status.ex:58
 #, elixir-autogen, elixir-format
 msgid "Add a film or a series from Discover, or bring over what you already track elsewhere."
 msgstr "Ajoutez un film ou une série depuis Découvrir, ou importez ce que vous suivez ailleurs."
 
-#: lib/another_tracking_tool_web/live/lists_live/status.ex:73
+#: lib/another_tracking_tool_web/live/lists_live/status.ex:67
 #, elixir-autogen, elixir-format
 msgid "Import a CSV"
 msgstr "Importer un CSV"
 
-#: lib/another_tracking_tool_web/live/lists_live/status.ex:82
-#, elixir-autogen, elixir-format
-msgid "Pick another filter, or add something new from Discover."
-msgstr "Choisissez un autre filtre, ou ajoutez du neuf depuis Découvrir."
-
-#: lib/another_tracking_tool_web/live/lists_live/status.ex:70
+#: lib/another_tracking_tool_web/live/lists_live/status.ex:64
 #, elixir-autogen, elixir-format
 msgid "Search"
 msgstr "Chercher"
 
-#: lib/another_tracking_tool_web/live/lists_live/status.ex:85
-#, elixir-autogen, elixir-format
-msgid "Show everything"
-msgstr "Tout afficher"
-
-#: lib/another_tracking_tool_web/live/lists_live/status.ex:63
+#: lib/another_tracking_tool_web/live/lists_live/status.ex:57
 #, elixir-autogen, elixir-format
 msgid "Your list is empty"
 msgstr "Votre liste est vide"

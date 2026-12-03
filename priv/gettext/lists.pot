@@ -93,7 +93,7 @@ msgstr ""
 msgid "Edit list"
 msgstr ""
 
-#: lib/another_tracking_tool_web/components/list_components.ex:147
+#: lib/another_tracking_tool_web/components/list_components.ex:126
 #, elixir-autogen, elixir-format
 msgid "Everything you track"
 msgstr ""
@@ -110,7 +110,7 @@ msgstr ""
 
 #: lib/another_tracking_tool_web/live/lists_live/index.ex:52
 #: lib/another_tracking_tool_web/live/lists_live/show.ex:150
-#: lib/another_tracking_tool_web/live/lists_live/status.ex:55
+#: lib/another_tracking_tool_web/live/lists_live/status.ex:50
 #, elixir-autogen, elixir-format
 msgid "Lists"
 msgstr ""
@@ -146,7 +146,7 @@ msgstr ""
 msgid "Ready to share with your circle"
 msgstr ""
 
-#: lib/another_tracking_tool_web/components/list_components.ex:143
+#: lib/another_tracking_tool_web/components/list_components.ex:122
 #, elixir-autogen, elixir-format
 msgid "Recently added"
 msgstr ""
@@ -171,7 +171,7 @@ msgstr ""
 msgid "Search for titles to add, or use “Add to list” on any title page. You don’t need to track a title to save it here."
 msgstr ""
 
-#: lib/another_tracking_tool_web/components/list_components.ex:130
+#: lib/another_tracking_tool_web/components/list_components.ex:109
 #, elixir-autogen, elixir-format
 msgid "Sort"
 msgstr ""
@@ -186,7 +186,7 @@ msgstr ""
 msgid "This list is empty"
 msgstr ""
 
-#: lib/another_tracking_tool_web/components/list_components.ex:144
+#: lib/another_tracking_tool_web/components/list_components.ex:123
 #, elixir-autogen, elixir-format
 msgid "Title"
 msgstr ""
@@ -201,7 +201,7 @@ msgstr ""
 msgid "Your lists · %{count}"
 msgstr ""
 
-#: lib/another_tracking_tool_web/components/list_components.ex:145
+#: lib/another_tracking_tool_web/components/list_components.ex:124
 #, elixir-autogen, elixir-format
 msgid "Your rating"
 msgstr ""
@@ -209,4 +209,14 @@ msgstr ""
 #: lib/another_tracking_tool_web/live/lists_live/index.ex:54
 #, elixir-autogen, elixir-format
 msgid "Your tracking fills the status shelves. You build the rest."
+msgstr ""
+
+#: lib/another_tracking_tool_web/live/lists_live/status.ex:79
+#, elixir-autogen, elixir-format
+msgid "Back to lists"
+msgstr ""
+
+#: lib/another_tracking_tool_web/live/lists_live/status.ex:76
+#, elixir-autogen, elixir-format
+msgid "Set this status from a title page, or find something new in Discover."
 msgstr ""

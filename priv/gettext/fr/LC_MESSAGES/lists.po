@@ -93,7 +93,7 @@ msgstr "Modifier"
 msgid "Edit list"
 msgstr "Modifier la liste"
 
-#: lib/another_tracking_tool_web/components/list_components.ex:147
+#: lib/another_tracking_tool_web/components/list_components.ex:126
 #, elixir-autogen, elixir-format
 msgid "Everything you track"
 msgstr "Tout ce que vous suivez"
@@ -110,7 +110,7 @@ msgstr "Liste introuvable."
 
 #: lib/another_tracking_tool_web/live/lists_live/index.ex:52
 #: lib/another_tracking_tool_web/live/lists_live/show.ex:150
-#: lib/another_tracking_tool_web/live/lists_live/status.ex:55
+#: lib/another_tracking_tool_web/live/lists_live/status.ex:50
 #, elixir-autogen, elixir-format
 msgid "Lists"
 msgstr "Listes"
@@ -146,7 +146,7 @@ msgstr "Privée"
 msgid "Ready to share with your circle"
 msgstr "Prête à partager avec votre cercle"
 
-#: lib/another_tracking_tool_web/components/list_components.ex:143
+#: lib/another_tracking_tool_web/components/list_components.ex:122
 #, elixir-autogen, elixir-format
 msgid "Recently added"
 msgstr "Ajout récent"
@@ -171,7 +171,7 @@ msgstr "Chercher un film ou une série"
 msgid "Search for titles to add, or use “Add to list” on any title page. You don’t need to track a title to save it here."
 msgstr "Cherchez des titres à ajouter, ou utilisez « Ajouter à une liste » sur la page d’un titre. Pas besoin de suivre un titre pour l’enregistrer ici."
 
-#: lib/another_tracking_tool_web/components/list_components.ex:130
+#: lib/another_tracking_tool_web/components/list_components.ex:109
 #, elixir-autogen, elixir-format
 msgid "Sort"
 msgstr "Trier"
@@ -186,7 +186,7 @@ msgstr "Les titres restent dans votre suivi."
 msgid "This list is empty"
 msgstr "Cette liste est vide"
 
-#: lib/another_tracking_tool_web/components/list_components.ex:144
+#: lib/another_tracking_tool_web/components/list_components.ex:123
 #, elixir-autogen, elixir-format
 msgid "Title"
 msgstr "Titre"
@@ -201,7 +201,7 @@ msgstr "Qui peut la voir"
 msgid "Your lists · %{count}"
 msgstr "Vos listes · %{count}"
 
-#: lib/another_tracking_tool_web/components/list_components.ex:145
+#: lib/another_tracking_tool_web/components/list_components.ex:124
 #, elixir-autogen, elixir-format
 msgid "Your rating"
 msgstr "Votre note"
@@ -210,3 +210,13 @@ msgstr "Votre note"
 #, elixir-autogen, elixir-format
 msgid "Your tracking fills the status shelves. You build the rest."
 msgstr "Votre suivi remplit les statuts. Le reste, c’est vous qui le composez."
+
+#: lib/another_tracking_tool_web/live/lists_live/status.ex:79
+#, elixir-autogen, elixir-format
+msgid "Back to lists"
+msgstr "Retour aux listes"
+
+#: lib/another_tracking_tool_web/live/lists_live/status.ex:76
+#, elixir-autogen, elixir-format
+msgid "Set this status from a title page, or find something new in Discover."
+msgstr "Choisissez ce statut depuis la page d’un titre, ou trouvez du nouveau dans Découvrir."
