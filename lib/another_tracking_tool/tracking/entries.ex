@@ -2,20 +2,28 @@ defmodule AnotherTrackingTool.Tracking.Entries do
   import Ecto.Query
 
   alias AnotherTrackingTool.Accounts.User
-  alias AnotherTrackingTool.Catalog.MediaItem
+  alias AnotherTrackingTool.Catalog.{MediaItem, TitleOrder}
   alias AnotherTrackingTool.Repo
   alias AnotherTrackingTool.Tracking.{Broadcast, WatchEntry}
   alias AnotherTrackingTool.WatchStatuses
 
-  def my_list(%User{id: user_id}, status \\ :all) do
+  def my_list(%User{id: user_id}, status \\ :all, sort \\ :added) do
     from(e in WatchEntry,
+      join: m in assoc(e, :media_item),
+      as: :media_item,
       where: e.user_id == ^user_id,
-      order_by: [desc: e.updated_at, asc: e.id],
-      preload: [:media_item]
+      preload: [media_item: m]
     )
     |> with_status(status)
+    |> order_entries_by(sort)
     |> Repo.all()
   end
+
+  defp order_entries_by(query, :added), do: order_by(query, [e], desc: e.updated_at, asc: e.id)
+  defp order_entries_by(query, :title), do: TitleOrder.by_display_title(query)
+
+  defp order_entries_by(query, :rating),
+    do: order_by(query, [e], desc_nulls_last: e.rating, desc: e.updated_at, asc: e.id)
 
   defp with_status(query, :all), do: where(query, [e], e.status != :not_interested)
   defp with_status(query, status), do: where(query, [e], e.status == ^status)

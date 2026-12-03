@@ -186,6 +186,25 @@ defmodule AnotherTrackingTool.TrackingTest do
     end
   end
 
+  describe "my_list sorting" do
+    test "sorts by title or by my rating", ctx do
+      %{user: user} = ctx
+      beta = media_item_fixture(%{title_fr: "beta"})
+      alpha = media_item_fixture(%{title_fr: "Alpha"})
+      gamma = media_item_fixture(%{title_fr: "Gamma"})
+      {:ok, _} = Tracking.rate(user, beta, 5)
+      {:ok, _} = Tracking.rate(user, gamma, 2)
+      {:ok, _} = Tracking.set_status(user, alpha, :completed)
+
+      titles = fn sort ->
+        Enum.map(Tracking.my_list(user, :all, sort), & &1.media_item.title_fr)
+      end
+
+      assert titles.(:title) == ["Alpha", "beta", "Gamma"]
+      assert titles.(:rating) == ["beta", "Gamma", "Alpha"]
+    end
+  end
+
   describe "status_counts" do
     test "counts each status and the whole list", ctx do
       %{user: user, movie: movie} = ctx
