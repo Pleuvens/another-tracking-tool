@@ -27,6 +27,7 @@ defmodule AnotherTrackingTool.Catalog.MediaItem do
     field :tmdb_vote_average, :float
     field :tmdb_vote_count, :integer
     field :details_synced_at, :utc_datetime
+    field :recommendations_synced_at, :utc_datetime
 
     many_to_many :tmdb_genres, TmdbGenre,
       join_through: "media_item_tmdb_genres",
@@ -40,7 +41,8 @@ defmodule AnotherTrackingTool.Catalog.MediaItem do
 
   @castable ~w(kind tmdb_id imdb_id tvdb_id mal_id anilist_id original_title title_fr
     title_en overview_fr overview_en poster_path backdrop_path released_on runtime
-    original_language tmdb_popularity tmdb_vote_average tmdb_vote_count details_synced_at)a
+    original_language tmdb_popularity tmdb_vote_average tmdb_vote_count details_synced_at
+    recommendations_synced_at)a
 
   def changeset(media_item, attrs) do
     media_item
