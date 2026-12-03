@@ -35,6 +35,23 @@ defmodule AnotherTrackingTool.Tracking.Entries do
     |> Map.put(:all, counts |> Map.delete(:not_interested) |> Map.values() |> Enum.sum())
   end
 
+  def status_posters(%User{id: user_id}, per_status) do
+    ranked =
+      from e in WatchEntry,
+        join: m in assoc(e, :media_item),
+        where: e.user_id == ^user_id,
+        windows: [per_status: [partition_by: e.status, order_by: [desc: e.updated_at]]],
+        select: %{
+          status: e.status,
+          poster_path: m.poster_path,
+          rank: over(row_number(), :per_status)
+        }
+
+    from(r in subquery(ranked), where: r.rank <= ^per_status, order_by: [asc: r.rank])
+    |> Repo.all()
+    |> Enum.group_by(& &1.status, & &1.poster_path)
+  end
+
   def get_entry(%User{id: user_id}, %MediaItem{id: media_item_id}),
     do: Repo.get_by(WatchEntry, user_id: user_id, media_item_id: media_item_id)
 

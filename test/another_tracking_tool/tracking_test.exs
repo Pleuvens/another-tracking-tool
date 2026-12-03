@@ -227,6 +227,28 @@ defmodule AnotherTrackingTool.TrackingTest do
     end
   end
 
+  describe "status_posters" do
+    test "gives up to n posters per status, only mine", ctx do
+      %{user: user} = ctx
+
+      for n <- 1..4 do
+        movie = media_item_fixture(%{poster_path: "/planned#{n}.jpg"})
+        {:ok, _} = Tracking.set_status(user, movie, :planned)
+      end
+
+      done = media_item_fixture(%{poster_path: "/done.jpg"})
+      {:ok, _} = Tracking.set_status(user, done, :completed)
+      theirs = media_item_fixture(%{poster_path: "/theirs.jpg"})
+      {:ok, _} = Tracking.set_status(user_fixture(), theirs, :watching)
+
+      posters = Tracking.status_posters(user, 3)
+
+      assert length(posters.planned) == 3
+      assert posters.completed == ["/done.jpg"]
+      refute Map.has_key?(posters, :watching)
+    end
+  end
+
   describe "current_seasons" do
     test "gives the furthest season watched per show", ctx do
       %{user: user} = ctx
