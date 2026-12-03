@@ -21,7 +21,7 @@ defmodule AnotherTrackingTool.Tracking.Suggestions do
 
   def suggestions(%User{} = user, limit \\ 10) do
     ranks = genre_ranks(user)
-    hits = user |> Seeds.loved() |> RecommendationHits.from_seeds()
+    hits = RecommendationHits.from_seeds(Seeds.loved(user) ++ Seeds.disliked(user))
     candidates = candidate_pool(user, hits)
     fans = circle_fans(user, Enum.map(candidates, & &1.id))
 
@@ -40,7 +40,7 @@ defmodule AnotherTrackingTool.Tracking.Suggestions do
     %{
       media_item: media_item,
       score: hit_points + taste_points,
-      reason: reason(matched, ranks, fans, hits, hit_points >= taste_points)
+      reason: reason(matched, ranks, fans, hits, hit_points > 0 and hit_points >= taste_points)
     }
   end
 
@@ -143,6 +143,7 @@ defmodule AnotherTrackingTool.Tracking.Suggestions do
     recommended =
       hits
       |> Map.values()
+      |> Enum.filter(&(RecommendationHits.points(&1) > 0))
       |> Enum.map(&hd(&1).media_item)
       |> Enum.reject(&MapSet.member?(tracked, &1.id))
 

@@ -66,6 +66,35 @@ defmodule AnotherTrackingTool.Tracking.SeedsTest do
              Tracking.loved_seeds(user)
   end
 
+  test "not for me, dropped and 1-2 star titles are negative seeds", %{user: user} do
+    {:ok, _} =
+      Tracking.set_status(user, media_item_fixture(%{title_fr: "Declined"}), :not_interested)
+
+    {:ok, _} = Tracking.set_status(user, media_item_fixture(%{title_fr: "Dropped"}), :dropped)
+
+    {:ok, _} =
+      Tracking.upsert_entry(user, media_item_fixture(%{title_fr: "Bad"}), %{
+        status: :completed,
+        rating: 2
+      })
+
+    {:ok, _} =
+      Tracking.upsert_entry(user, media_item_fixture(%{title_fr: "Fine"}), %{
+        status: :completed,
+        rating: 3
+      })
+
+    seeds = Tracking.disliked_seeds(user)
+
+    assert seeds |> Enum.map(& &1.media_item.title_fr) |> Enum.sort() == [
+             "Bad",
+             "Declined",
+             "Dropped"
+           ]
+
+    assert Enum.all?(seeds, &(&1.weight < 0))
+  end
+
   test "an older favourite weighs less", %{user: user} do
     old = media_item_fixture(%{title_fr: "Old"})
 

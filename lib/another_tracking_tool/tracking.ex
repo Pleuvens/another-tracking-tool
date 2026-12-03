@@ -50,9 +50,12 @@ defmodule AnotherTrackingTool.Tracking do
   defdelegate circle_latest(user, limit \\ 8), to: Circle
   defdelegate suggestions(user, limit \\ 10), to: Suggestions
   defdelegate loved_seeds(user), to: Seeds, as: :loved
+  defdelegate disliked_seeds(user), to: Seeds, as: :disliked
 
   def request_recommendations(user) do
-    user |> Seeds.loved() |> Enum.map(& &1.media_item.id) |> Catalog.queue_recommendation_syncs()
+    (Seeds.loved(user) ++ Seeds.disliked(user))
+    |> Enum.map(& &1.media_item.id)
+    |> Catalog.queue_recommendation_syncs()
   end
 
   defdelegate watch_totals(user, period), to: Stats

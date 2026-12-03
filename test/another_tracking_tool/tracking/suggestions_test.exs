@@ -1,6 +1,7 @@
 defmodule AnotherTrackingTool.Tracking.SuggestionsTest do
   use AnotherTrackingTool.DataCase, async: true
 
+  import Ecto.Query
   import AnotherTrackingTool.AccountsFixtures
   import AnotherTrackingTool.CatalogFixtures
 
@@ -139,6 +140,35 @@ defmodule AnotherTrackingTool.Tracking.SuggestionsTest do
       titles = user |> Tracking.suggestions() |> Enum.map(& &1.media_item.title_fr)
 
       assert Enum.take(titles, 2) == ["Shared", "Single"]
+    end
+
+    test "a pick from a title you disliked is pushed down", %{user: user} do
+      disliked = film("Disliked", [])
+      {:ok, _} = Tracking.set_status(user, disliked, :not_interested)
+
+      pushed = film("Aaa pushed down", [])
+      _plain = film("Plain", [])
+      recommend(disliked, pushed, 1)
+
+      titles = user |> Tracking.suggestions() |> Enum.map(& &1.media_item.title_fr)
+
+      assert titles == ["Plain", "Aaa pushed down"]
+    end
+
+    test "a disliked title's picks never join the pool on their own", %{user: user} do
+      disliked = film("Disliked", [])
+      {:ok, _} = Tracking.set_status(user, disliked, :dropped)
+      recommended = film("Only recommended", [])
+      recommend(disliked, recommended, 1)
+
+      AnotherTrackingTool.Repo.update_all(
+        from(m in AnotherTrackingTool.Catalog.MediaItem, where: m.id == ^recommended.id),
+        set: [tmdb_popularity: nil]
+      )
+
+      for n <- 1..200, do: film("Popular #{n}", [], %{tmdb_popularity: 1000.0 + n})
+
+      refute Enum.any?(Tracking.suggestions(user, 300), &(&1.media_item.id == recommended.id))
     end
 
     test "a pick you already track stays out", %{user: user} do
