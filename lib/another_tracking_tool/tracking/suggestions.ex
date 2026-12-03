@@ -4,7 +4,7 @@ defmodule AnotherTrackingTool.Tracking.Suggestions do
   alias AnotherTrackingTool.Accounts.User
   alias AnotherTrackingTool.Catalog.MediaItem
   alias AnotherTrackingTool.Repo
-  alias AnotherTrackingTool.Tracking.{WatchEntry, Watched}
+  alias AnotherTrackingTool.Tracking.{RatingWeight, WatchEntry, Watched}
 
   @pool 200
   @top_genre_points 8
@@ -63,33 +63,42 @@ defmodule AnotherTrackingTool.Tracking.Suggestions do
   defp genre_ranks(%User{} = user) do
     user
     |> genre_minutes()
+    |> Enum.filter(fn {_genre_id, minutes} -> minutes > 0 end)
     |> Enum.sort_by(fn {_genre_id, minutes} -> -minutes end)
     |> Enum.with_index()
     |> Map.new(fn {{genre_id, _minutes}, rank} -> {genre_id, rank} end)
   end
 
   defp genre_minutes(%User{id: user_id}) do
-    films =
-      user_id
-      |> Watched.films()
-      |> join(:inner, [media_item: m], g in assoc(m, :tmdb_genres), as: :genre)
-      |> group_by([genre: g], g.id)
-      |> select([media_item: m, genre: g], {g.id, coalesce(sum(m.runtime), 0)})
-
-    episodes =
-      user_id
-      |> Watched.episodes()
-      |> join(:inner, [watch: w], m in assoc(w, :media_item), as: :media_item)
-      |> join(:inner, [media_item: m], g in assoc(m, :tmdb_genres), as: :genre)
-      |> group_by([genre: g], g.id)
-      |> select([episode: ep, genre: g], {g.id, coalesce(sum(ep.runtime), 0)})
-
-    Map.merge(
-      films |> Repo.all() |> Map.new(),
-      episodes |> Repo.all() |> Map.new(),
-      fn _genre_id, from_films, from_episodes -> from_films + from_episodes end
-    )
+    (Repo.all(film_minutes_query(user_id)) ++ Repo.all(episode_minutes_query(user_id)))
+    |> Enum.reduce(%{}, fn {genre_id, rating, minutes}, totals ->
+      Map.update(totals, genre_id, weighted(minutes, rating), &(&1 + weighted(minutes, rating)))
+    end)
   end
+
+  defp film_minutes_query(user_id) do
+    user_id
+    |> Watched.films()
+    |> join(:inner, [media_item: m], g in assoc(m, :tmdb_genres), as: :genre)
+    |> group_by([entry: e, genre: g], [g.id, e.rating])
+    |> select([entry: e, media_item: m, genre: g], {g.id, e.rating, sum(m.runtime)})
+  end
+
+  defp episode_minutes_query(user_id) do
+    user_id
+    |> Watched.episodes()
+    |> join(:inner, [watch: w], m in assoc(w, :media_item), as: :media_item)
+    |> join(:left, [media_item: m], e in WatchEntry,
+      as: :entry,
+      on: e.media_item_id == m.id and e.user_id == ^user_id
+    )
+    |> join(:inner, [media_item: m], g in assoc(m, :tmdb_genres), as: :genre)
+    |> group_by([entry: e, genre: g], [g.id, e.rating])
+    |> select([entry: e, episode: ep, genre: g], {g.id, e.rating, sum(ep.runtime)})
+  end
+
+  defp weighted(nil, _rating), do: 0
+  defp weighted(minutes, rating), do: minutes * RatingWeight.for_rating(rating)
 
   defp candidate_pool(%User{id: user_id}) do
     from(m in MediaItem,

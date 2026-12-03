@@ -33,6 +33,51 @@ defmodule AnotherTrackingTool.Tracking.SuggestionsTest do
     assert genre.name_fr == "Drame"
   end
 
+  test "a genre you rate low falls behind one you love", %{user: user} do
+    drama = genre_fixture(%{name_fr: "Drame"})
+    comedy = genre_fixture(%{name_fr: "Comédie"})
+
+    disliked = film("Long drama", [drama], %{runtime: 300})
+    loved = film("Short comedy", [comedy], %{runtime: 100})
+    {:ok, _} = Tracking.upsert_entry(user, disliked, %{status: :completed, rating: 1})
+    {:ok, _} = Tracking.upsert_entry(user, loved, %{status: :completed, rating: 5})
+
+    film("Drama pick", [drama])
+    film("Comedy pick", [comedy])
+
+    assert [first | _] = Tracking.suggestions(user)
+    assert first.media_item.title_fr == "Comedy pick"
+  end
+
+  test "a genre you only disliked earns no genre reason", %{user: user} do
+    drama = genre_fixture(%{name_fr: "Drame"})
+    disliked = film("Bad drama", [drama], %{runtime: 300})
+    {:ok, _} = Tracking.upsert_entry(user, disliked, %{status: :completed, rating: 1})
+
+    film("Drama pick", [drama])
+
+    assert [%{reason: :new}] = Tracking.suggestions(user)
+  end
+
+  test "a series rating weighs its episodes", %{user: user} do
+    drama = genre_fixture(%{name_fr: "Drame"})
+    comedy = genre_fixture(%{name_fr: "Comédie"})
+
+    show = media_item_fixture(%{kind: :tv, title_fr: "Disliked show"}) |> with_genres([drama])
+    season = season_fixture(show)
+    :ok = Tracking.mark_episode(user, episode_fixture(show, season, %{runtime: 600}))
+    {:ok, _} = Tracking.rate(user, show, 1)
+
+    comedy_film = film("Small comedy", [comedy], %{runtime: 60})
+    {:ok, _} = Tracking.mark_watched(user, comedy_film)
+
+    film("Drama pick", [drama])
+    film("Comedy pick", [comedy])
+
+    assert [first | _] = Tracking.suggestions(user)
+    assert first.media_item.title_fr == "Comedy pick"
+  end
+
   test "leaves out anything you already track", %{user: user} do
     drama = genre_fixture()
     tracked = film("Tracked", [drama])
