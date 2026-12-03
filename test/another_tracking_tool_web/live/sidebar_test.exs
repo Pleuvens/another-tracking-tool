@@ -2,9 +2,9 @@ defmodule AnotherTrackingToolWeb.SidebarTest do
   use AnotherTrackingToolWeb.ConnCase, async: true
 
   import Phoenix.LiveViewTest
-  import AnotherTrackingTool.CatalogFixtures
+  import AnotherTrackingTool.ListsFixtures
 
-  alias AnotherTrackingTool.{Accounts, AccountsFixtures, Tracking}
+  alias AnotherTrackingTool.{Accounts, AccountsFixtures}
 
   test "groups the nav and marks the page you are on", %{conn: conn} do
     conn = log_in_user(conn, AccountsFixtures.user_fixture())
@@ -14,21 +14,21 @@ defmodule AnotherTrackingToolWeb.SidebarTest do
     assert html =~ "Watch"
     assert html =~ "You"
     assert html =~ "Activity"
-    assert html =~ "My list"
+    assert html =~ "Lists"
 
     assert lv |> element(~s(a[aria-current="page"])) |> render() =~ "Activity"
   end
 
-  test "counts your list beside it", %{conn: conn} do
+  test "counts your lists beside it", %{conn: conn} do
     user = AccountsFixtures.user_fixture()
     conn = log_in_user(conn, user)
 
-    {:ok, _} = Tracking.set_status(user, media_item_fixture(%{kind: :movie}), :planned)
-    {:ok, _} = Tracking.set_status(user, media_item_fixture(%{kind: :movie}), :completed)
+    media_list_fixture(user)
+    media_list_fixture(user, %{name: "Rainy Sunday"})
 
     {:ok, lv, _html} = live(conn, ~p"/feed")
 
-    assert lv |> element(~s(a[href="/watchlist"])) |> render() =~ "2"
+    assert lv |> element(~s(a[href="/lists"])) |> render() =~ "2"
   end
 
   test "keeps the admin group to admins", %{conn: conn} do
@@ -60,7 +60,7 @@ defmodule AnotherTrackingToolWeb.SidebarTest do
   test "offers search from every page, with its shortcut", %{conn: conn} do
     conn = log_in_user(conn, AccountsFixtures.user_fixture())
 
-    for path <- [~p"/feed", ~p"/watchlist"] do
+    for path <- [~p"/feed", ~p"/lists"] do
       {:ok, lv, html} = live(conn, path)
 
       assert html =~ "Search films and series"

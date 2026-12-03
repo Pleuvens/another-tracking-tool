@@ -3,7 +3,7 @@ defmodule AnotherTrackingToolWeb.Layouts do
 
   alias AnotherTrackingTool.Accounts
   alias AnotherTrackingTool.Accounts.User
-  alias AnotherTrackingTool.Tracking
+  alias AnotherTrackingTool.Lists
   alias AnotherTrackingToolWeb.Avatars
 
   embed_templates "layouts/*"
@@ -152,12 +152,12 @@ defmodule AnotherTrackingToolWeb.Layouts do
             {dgettext("layouts", "Discover")}
           </.nav_item>
           <.nav_item
-            navigate={~p"/watchlist"}
+            navigate={~p"/lists"}
             icon="hero-bookmark"
-            active={@active == :watchlist}
-            count={@counts.list}
+            active={@active == :lists}
+            count={@counts.lists}
           >
-            {dgettext("layouts", "My list")}
+            {dgettext("layouts", "Lists")}
           </.nav_item>
         </.nav_group>
 
@@ -250,7 +250,7 @@ defmodule AnotherTrackingToolWeb.Layouts do
 
   defp nav_counts(user) do
     %{
-      list: Tracking.status_counts(user).all,
+      lists: Lists.count_lists(user),
       invites: if(user.admin, do: Accounts.pending_invite_count())
     }
   end

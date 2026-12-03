@@ -30,6 +30,9 @@ defmodule AnotherTrackingTool.Lists do
     end)
   end
 
+  def count_lists(%User{id: user_id}),
+    do: Repo.aggregate(from(l in MediaList, where: l.user_id == ^user_id), :count)
+
   defp item_counts(list_ids) do
     from(i in MediaListItem,
       where: i.media_list_id in ^list_ids,
